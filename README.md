@@ -152,7 +152,7 @@ builds the three architectures:
 
 ```toml
 [target.i686-openkal]
-platform = "openkal-platform@0.28.0"
+platform = "openkal-platform@0.33.0"
 ```
 
 Measured: a C++23 image with `import std` and an exception across a frame,
@@ -350,7 +350,7 @@ until a project or this machine does:
 
 ```toml
 [target.x86_64-freebsd-musl]
-platform = "openkal-platform@0.32.0"
+platform = "openkal-platform@0.33.0"
 runner   = { enabled = true }
 ```
 
