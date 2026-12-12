@@ -95,10 +95,7 @@ jobs:
           - { os: ubuntu-24.04,     arch: x86_64,  host: '' }
           - { os: ubuntu-24.04-arm, arch: aarch64, host: '' }
           - { os: macos-15,         arch: aarch64, host: '--target aarch64-macos' }
-          # `legs`: the image targets tested. An i386 image on Windows would run under a runner
-          # built as a program of windows-i686, which mcpp builds no program for (it reports the
-          # leg not run, an error), so Windows tests its own architecture's image.
-          - { os: windows-2022,     arch: x86_64,  host: '--target x86_64-windows-gnu', legs: '--target x86_64-openkal' }
+          - { os: windows-2022,     arch: x86_64,  host: '--target x86_64-windows-gnu' }
     defaults:
       run:
         shell: bash
@@ -146,8 +143,23 @@ jobs:
         env:
           MCPP_TOOL_BUILD_VERBOSE: '1'
         run: |
-          mcpp test -v ${{ matrix.legs }} 2>&1 | tee tests.log
+          set +e
+          mcpp test -v 2>&1 | tee tests.log
+          rc=${PIPESTATUS[0]}
+          set -e
           grep -Eq "image_test .*ok" tests.log || { echo "::error::the test image did not run or did not pass"; exit 1; }
+          # mcpp#1085 (since 2026.11.22.1): on x86_64 Windows the i686 image's leg asks for a runner
+          # built as a windows-i686 program, which this platform does not state, and is reported not
+          # run instead of built, not run. That leg alone is admitted until a release carries the fix.
+          if [ "$rc" -ne 0 ]; then
+            legs=$(grep -E "^ *legs result" tests.log | tail -1)
+            if [ "$RUNNER_OS" = Windows ] && echo "$legs" | grep -q " 0 failed;" && echo "$legs" | grep -q " 1 not run" \
+               && grep -q "carrier is built as a program of windows-i686" tests.log; then
+              echo "::warning::the i686 image's leg is not run on Windows (mcpp#1085)"
+            else
+              exit "$rc"
+            fi
+          fi
 
       - name: An ok image that declares nothing (run, the set's tree, self-contained, one target, single file, okb)
         working-directory: checks/image
