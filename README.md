@@ -165,13 +165,16 @@ builds openkal-run's core runner as a program of the DOS row below, with the
 image in its `.oke` section. Measured under DOSBox Staging: the image sorted its
 arguments, caught its exception, read DOS's `PATH` and returned 7.
 
-Platform 0.33.0 is the openkal 0.27 family: openkal 0.27.0 (one release `kal_close`, one
+Platform 0.33.0 is the openkal 0.27 family: openkal 0.27.1 (one release `kal_close`, one
 interface-properties enquiry `kal_props`, one stream view `kal_stream_of`, the connection
-interface `openkal.conn`, a file with no name, and `openkal.buildinfo`), openkal-linux 0.28.0,
-openkal-macos 0.25.0, openkal-windows 0.24.0, openkal-freebsd 0.3.0, openkal-uefi 0.14.0,
+interface `openkal.conn`, a file with no name, `openkal.buildinfo`, and `openkal.event`, many
+sources in one wait), openkal-linux 0.28.1 (epoll), openkal-macos 0.25.1 and openkal-freebsd
+0.3.1 (kqueue), openkal-windows 0.24.1 (a completion port), openkal-uefi 0.14.0,
 openkal-dos 0.4.0 (openkal-dos-tools 0.3.0 unchanged), openkal-svr4 0.4.0 and openkal-opensbi
 0.11.0; openkal-musl 0.31.0 and openkal-llvm-runtime 0.22.0 above them;
-openkal-image 0.8.0, whose runner binds the 0.27 names. The build program links mcpp.plugins
+openkal-image 0.8.0, whose runner binds the 0.27 names (`kal_event_wait` as a call that waits).
+The family is published once, at openkal 0.27.1: the 0.27.0 releases keep their tags and are not
+in the index. The build program links mcpp.plugins
 0.29.0 and mcpplibs.os 0.4.14. The platform requires mcpp 2026.12.13.1, which openkal 0.27's
 build program needs (`import mcpp;`, `observes`).
 

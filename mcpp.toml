@@ -571,11 +571,11 @@ runner = { cmd = ["unshare", "-Ur", "{pkg:ibcs-us}/bin/ibcs-us", "{}"], hosts = 
 # together through one index change (tools/family_release.py,
 # .github/workflows/family-release.yml).
 [platform.versions]
-openkal              = "0.27.0"
-openkal-linux        = "0.28.0"
-openkal-macos        = "0.25.0"
-openkal-windows      = "0.24.0"
-openkal-freebsd      = "0.3.0"
+openkal              = "0.27.1"
+openkal-linux        = "0.28.1"
+openkal-macos        = "0.25.1"
+openkal-windows      = "0.24.1"
+openkal-freebsd      = "0.3.1"
 openkal-uefi         = "0.14.0"
 openkal-dos          = "0.4.0"
 openkal-dos-tools    = "0.3.0"
