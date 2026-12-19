@@ -12,7 +12,7 @@
 [package]
 namespace   = "mcpplibs"
 name        = "openkal-platform"
-version     = "0.33.4"
+version     = "0.33.5"
 description = "The platform of ok images (<arch>-openkal): their toolchain, C library and C++ run-time, tools, compile and link conventions, seal, runner and carrier, as one versioned statement mcpp reads."
 license     = "Apache-2.0"
 authors     = ["mcpplibs"]
@@ -61,8 +61,11 @@ toolchain = "llvm@23.1.3"
 # words that tell the image the name it was started under, which a package's
 # launcher places after the runner's program (mcpp#1090; an mcpp before the
 # release that reads the key names it and ignores it, and starts the runner as
-# before).
-runner    = { cmd = ["okrun", "{}"], argv0 = ["--argv0={}"], host = "same-arch", hosts = ["linux-x86_64", "linux-aarch64", "linux-i686", "macos-aarch64", "macos-x86_64", "windows-x86_64", "freebsd-x86_64", "freebsd-aarch64", "uefi-x86_64", "dos-i686"], built-as = { "freebsd-x86_64" = "x86_64-freebsd-musl", "freebsd-aarch64" = "aarch64-freebsd-musl", "linux-i686" = "i686-linux-musl" } }
+# before). `windows-aarch64` (0.33.5): built as `aarch64-windows-gnu`, over the
+# MinGW-w64 base: clang 23 has no LP64 environment for aarch64 COFF, which this
+# group's C library (openkal-musl) needs, so the runner there is the one row of
+# this list built over another arrangement than the hosted one.
+runner    = { cmd = ["okrun", "{}"], argv0 = ["--argv0={}"], host = "same-arch", hosts = ["linux-x86_64", "linux-aarch64", "linux-i686", "macos-aarch64", "macos-x86_64", "windows-x86_64", "windows-aarch64", "freebsd-x86_64", "freebsd-aarch64", "uefi-x86_64", "dos-i686"], built-as = { "freebsd-x86_64" = "x86_64-freebsd-musl", "freebsd-aarch64" = "aarch64-freebsd-musl", "linux-i686" = "i686-linux-musl", "windows-aarch64" = "aarch64-windows-gnu" } }
 # `mcpp pack --mode self-contained`: a program of the packing machine that
 # carries the image in a section and runs it through libokrun (M3).
 carrier   = { package = "openkal-run@0.8.2", section = ".oke", main = "carrier/main.cpp" }
@@ -578,7 +581,7 @@ runner = { cmd = ["unshare", "-Ur", "{pkg:ibcs-us}/bin/ibcs-us", "{}"], hosts = 
 openkal              = "0.27.1"
 openkal-linux        = "0.28.2"
 openkal-macos        = "0.25.1"
-openkal-windows      = "0.24.1"
+openkal-windows      = "0.24.2"
 openkal-freebsd      = "0.3.1"
 openkal-uefi         = "0.14.0"
 openkal-dos          = "0.4.0"
