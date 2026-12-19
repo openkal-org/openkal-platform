@@ -55,7 +55,8 @@ openkal-image to 0.8.1, whose okrun starts what a name's launch record states, a
 openkal-linux to 0.28.2, whose lock over the whole file also takes `flock`, and openkal-image to
 0.8.2, whose runners are built over it: an image and a program built for Linux that lock one file
 exclude each other. 0.33.5 moves openkal-windows to 0.24.2, whose import libraries are the target's
-machine's, and the runner exists on Windows on ARM64 too (`windows-aarch64`), built as
+machine's, and openkal-image to 0.8.3, whose loader leaves the instruction cache to the system's call
+on Windows; the runner exists on Windows on ARM64 too (`windows-aarch64`), built as
 `aarch64-windows-gnu`: clang has no LP64 environment for aarch64 COFF, which this group's C library
 needs, so that runner is built over the MinGW-w64 base rather than this group's hosted arrangement.
 The group is
