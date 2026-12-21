@@ -114,13 +114,21 @@ jobs:
             # newest openkal, no longer resolves with the floor (a request the
             # group does not bind takes the newest version: mcpp#956, fixed in
             # 2026.11.19.1).
+            #
+            # From mcpp 2026.12.20.1 a release is one openkal bundle for every
+            # platform and has no per-platform archive (the archive's name
+            # answered 404 for 2026.12.20.2). The bundle takes its unpacked tree
+            # as its home unless one is stated: this job states ~/.mcpp, where
+            # the candidate index is prepared.
             latest=$(curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" \
               https://api.github.com/repos/mcpp-community/mcpp/releases/latest \
               | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')
             curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o "$RUNNER_TEMP/mcpp-latest.tar.gz" \
-              "https://github.com/mcpp-community/mcpp/releases/download/v$latest/mcpp-$latest-linux-x86_64.tar.gz"
+              "https://github.com/mcpp-community/mcpp/releases/download/v$latest/mcpp-$latest-openkal-bundle.tar.gz"
             tar -xzf "$RUNNER_TEMP/mcpp-latest.tar.gz" -C "$RUNNER_TEMP"
-            current="$RUNNER_TEMP/mcpp-$latest-linux-x86_64/bin/mcpp"
+            current="$RUNNER_TEMP/mcpp-$latest-openkal-bundle/bin/mcpp"
+            export MCPP_HOME="$HOME/.mcpp"
+            echo "MCPP_HOME=$MCPP_HOME" >> "$GITHUB_ENV"
           fi
           echo "MCPP_NEW=$current" >> "$GITHUB_ENV"
           "$previous" --version; "$current" --version
