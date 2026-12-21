@@ -12,7 +12,7 @@
 [package]
 namespace   = "mcpplibs"
 name        = "openkal-platform"
-version     = "0.33.5"
+version     = "0.33.6"
 description = "The platform of ok images (<arch>-openkal): their toolchain, C library and C++ run-time, tools, compile and link conventions, seal, runner and carrier, as one versioned statement mcpp reads."
 license     = "Apache-2.0"
 authors     = ["mcpplibs"]
@@ -579,7 +579,7 @@ runner = { cmd = ["unshare", "-Ur", "{pkg:ibcs-us}/bin/ibcs-us", "{}"], hosts = 
 # .github/workflows/family-release.yml).
 [platform.versions]
 openkal              = "0.27.1"
-openkal-linux        = "0.28.2"
+openkal-linux        = "0.28.5"
 openkal-macos        = "0.25.1"
 openkal-windows      = "0.24.2"
 openkal-freebsd      = "0.3.1"
