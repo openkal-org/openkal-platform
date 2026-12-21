@@ -59,7 +59,10 @@ machine's, and openkal-image to 0.8.3, whose loader leaves the instruction cache
 on Windows; the runner exists on Windows on ARM64 too (`windows-aarch64`), built as
 `aarch64-windows-gnu`: clang has no LP64 environment for aarch64 COFF, which this group's C library
 needs, so that runner is built over the MinGW-w64 base rather than this group's hosted arrangement.
-The group is
+0.33.6 moves openkal-linux to 0.28.5, under which a network or cluster volume (NFS, Ceph, Lustre,
+GPFS, GFS2, OCFS2, eCryptfs) records whether a node may be started and makes links and second
+names: a runner built over the group marks the programs an image copies and unpacks there, and
+gives it the second names its C library's `link` asks for. The group is
 released as one index change (`tools/family_release.py`).
 
 ## Checks
