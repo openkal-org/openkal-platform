@@ -66,7 +66,10 @@ gives it the second names its C library's `link` asks for. 0.33.7 is the openkal
 openkal-linux 0.28.6, openkal-macos 0.25.2 and openkal-windows 0.24.3 report the processor time of
 a whole unit of processes (`kal_job_usage::cpu_ns`) and hold its limit (`KAL_JOB_LIMIT_PROCESSOR`);
 openkal-linux and openkal-macos also start a process without the network (`KAL_SPAWN_NO_NETWORK`:
-a seccomp filter on Linux, the sandbox on macOS), which openkal-windows does not claim. The group is
+a seccomp filter on Linux, the sandbox on macOS), which openkal-windows does not claim. 0.33.8 moves
+openkal-musl to 0.31.1, whose `statfs` answers for the volume that holds the name rather than for
+`/`, and openkal-image to 0.8.5: a program of the system that a launch record names observes its own
+path as its first argument, and a start by name takes as many arguments as it is given. The group is
 released as one index change (`tools/family_release.py`).
 
 ## Checks
