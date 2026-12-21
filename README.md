@@ -62,7 +62,11 @@ needs, so that runner is built over the MinGW-w64 base rather than this group's 
 0.33.6 moves openkal-linux to 0.28.5, under which a network or cluster volume (NFS, Ceph, Lustre,
 GPFS, GFS2, OCFS2, eCryptfs) records whether a node may be started and makes links and second
 names: a runner built over the group marks the programs an image copies and unpacks there, and
-gives it the second names its C library's `link` asks for. The group is
+gives it the second names its C library's `link` asks for. 0.33.7 is the openkal 0.27.2 family:
+openkal-linux 0.28.6, openkal-macos 0.25.2 and openkal-windows 0.24.3 report the processor time of
+a whole unit of processes (`kal_job_usage::cpu_ns`) and hold its limit (`KAL_JOB_LIMIT_PROCESSOR`);
+openkal-linux and openkal-macos also start a process without the network (`KAL_SPAWN_NO_NETWORK`:
+a seccomp filter on Linux, the sandbox on macOS), which openkal-windows does not claim. The group is
 released as one index change (`tools/family_release.py`).
 
 ## Checks
