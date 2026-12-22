@@ -69,8 +69,10 @@ openkal-linux and openkal-macos also start a process without the network (`KAL_S
 a seccomp filter on Linux, the sandbox on macOS), which openkal-windows does not claim. 0.33.8 moves
 openkal-musl to 0.31.1, whose `statfs` answers for the volume that holds the name rather than for
 `/`, and openkal-image to 0.8.5: a program of the system that a launch record names observes its own
-path as its first argument, and a start by name takes as many arguments as it is given. The group is
-released as one index change (`tools/family_release.py`).
+path as its first argument, and a start by name takes as many arguments as it is given. 0.33.9 moves
+openkal-windows to 0.24.5, which makes a symbolic link at a name of any length and shows a write to a
+console whole whatever its length, and openkal-llvm-runtime to 0.22.3, in which the root of a name
+beneath a volume is the volume and its root directory. The group is released as one index change (`tools/family_release.py`).
 
 ## Checks
 
