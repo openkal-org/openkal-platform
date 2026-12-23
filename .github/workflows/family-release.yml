@@ -142,7 +142,7 @@ jobs:
           else
             echo "the published index lists the group"
           fi
-          python3 "$RUNNER_TEMP/index/tests/prepare_builtin_index.py" --home "$HOME/.mcpp" --source "$RUNNER_TEMP/index"
+          python3 "$RUNNER_TEMP/index/tools/ci/prepare_builtin_index.py" --home "$HOME/.mcpp" --source "$RUNNER_TEMP/index"
       - name: Both mcpp releases resolve and build an image of the group
         run: |
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("mcpp.toml","rb"))["package"]["version"])')
