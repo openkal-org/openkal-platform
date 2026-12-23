@@ -32,9 +32,11 @@ mcpp-index it is given.
                      every object that calls it holds its own copy, and it is
                      not compared
 
-`--review` states that the platform is the working tree under review: its tag
-follows the merge, so `check` reports it as `under review` and `index` leaves
-its entry to the release. A platform is given to `exports` as
+`--review BRANCH` states that the platform is the working tree under review: its
+tag follows the merge, and so does the tag of a member whose repository has a
+branch of that name. `check` reports them as `under review` and `index` leaves
+their entries to the release; until then openkal's `tools/unreleased.py` lists
+the branches in one machine's index. A platform is given to `exports` as
 `openkal-platform@<version>` or as a directory, the working tree.
 
 Network reads use GITHUB_TOKEN when it is set.
@@ -103,24 +105,17 @@ def listed(descriptor, version):
 PLATFORM = "openkal-platform"
 
 
-def named_by_branch():
-    """The family's packages the manifest names by a branch: the platform's form while the group it
-    states is being developed, before any member is released. A release names releases only."""
-    text = (ROOT / "mcpp.toml").read_text(encoding="utf-8")
-    return sorted(set(re.findall(r'git = "https://github\.com/openkal-org/([^"/]+)\.git", branch = "', text)))
+def under_review(name, branch):
+    """Whether the package is reviewed with this tree: the platform is, and one whose repository has the branch."""
+    if not branch:
+        return False
+    repository = f"https://github.com/openkal-org/{REPOSITORY.get(name, name)}.git"
+    return name == PLATFORM or bool(subprocess.run(["git", "ls-remote", "--heads", repository, branch],
+                                                   check=True, capture_output=True, text=True).stdout.strip())
 
 
-def check(members, review=False):
+def check(members, review=None):
     rows, problems = [], 0
-    # A group being developed names its members by their branches (`named_by_branch`): under review
-    # the table is the state, and the members are tagged, mirrored and indexed with the release,
-    # which refuses a manifest that still names a branch.
-    branches = named_by_branch()
-    developing = review and bool(branches)
-    if branches and not review:
-        print(f"the manifest names {', '.join(branches)} by a branch: a release names releases only",
-              file=sys.stderr)
-        problems += 1
     digests = {}
     for name, version in members.items():
         github, gitcode = urls(name, version)
@@ -137,17 +132,13 @@ def check(members, review=False):
         indexed = listed(descriptor, version)
         state = ("no tag" if a is None else "no mirror" if b is None else "mirror differs" if a != b
                  else "indexed" if indexed == a else "index differs" if indexed else "not indexed")
-        if review and name == PLATFORM and state == "no tag":
+        if state == "no tag" and under_review(name, review):
             state = "under review"
         problems += state in ("no tag", "no mirror", "mirror differs", "index differs")
         rows.append((name, version, state, a or "-"))
     print("| member | version | state | sha256 |\n|---|---|---|---|")
     for row in rows:
         print("| {} | {} | {} | `{}` |".format(*row))
-    if developing:
-        print(f"\nthe group is developed by branch ({', '.join(branches)}): its members are tagged, "
-              "mirrored and indexed with the release")
-        return 0
     return 1 if problems else 0
 
 
@@ -161,7 +152,7 @@ def entry(version, github, gitcode, sha):
             f'            }},\n')
 
 
-def index(members, checkout, review=False):
+def index(members, checkout, review=None):
     added = []
     for name, version in members.items():
         path = checkout / "pkgs/o" / f"{name}.lua"
@@ -170,11 +161,8 @@ def index(members, checkout, review=False):
             continue
         github, gitcode = urls(name, version)
         data, mirror = fetch(github), fetch(gitcode)
-        if review and name == PLATFORM and not data:
+        if not data and under_review(name, review):
             print(f"left to the release: {name} {version}, whose tag follows the merge")
-            continue
-        if review and not data and named_by_branch():
-            print(f"left to the release: {name} {version}, developed by its branch")
             continue
         if not data or not mirror or hashlib.sha256(data).digest() != hashlib.sha256(mirror).digest():
             sys.exit(f"{name} {version}: the tag or its mirror is missing, or they differ; run `check`")
@@ -242,11 +230,6 @@ def visible(members, synced, xim=None):
     print("| member | version | in the index mcpp reads |\n|---|---|---|")
     for row in rows:
         print("| {} | {} | {} |".format(*row))
-    if missing and named_by_branch():
-        # The group being developed: its members are reached by their branches, and are indexed
-        # with the release (`check` refuses a release that names a branch).
-        print(f"unreleased, reached by their branches until the group is released: {', '.join(missing)}")
-        return 0
     if missing:
         print(f"the indexes mcpp reads lack {', '.join(missing)}: a member or a runner's package is "
               "indexed, and the index artifact published, before the platform that names it", file=sys.stderr)
@@ -316,8 +299,8 @@ def exports(old, new, mcpp, target, nm):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--also", action="append", default=[], metavar="NAME@VERSION")
-    parser.add_argument("--review", action="store_true",
-                        help="the platform is the working tree under review; its tag follows the merge")
+    parser.add_argument("--review", metavar="BRANCH", default=None,
+                        help="the platform is the working tree under review, and so are the members with a branch of this name")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("check")
     p = sub.add_parser("index")

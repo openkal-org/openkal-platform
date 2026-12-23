@@ -2,6 +2,62 @@
 
 Newest first, as the README kept them before it was shortened; the README states the current release.
 
+## The openkal 0.27 family (0.33)
+
+0.33.13 is the openkal 0.27.4 family: a unit of processes is held from outside, listed, paused and handed over; a started
+program is shown what it is granted at its names, with a network and an image loader of its own; a request to end reaches
+the program on every system; a directory's changes are kept apart; a message is sent without waiting for its reader; a
+flush lasts and a file's change is told. openkal-linux 0.28.7, openkal-macos 0.25.3, openkal-windows 0.24.6, openkal-image
+0.9.1 (`okrun --prepare`) and openkal-musl 0.31.4 (`EXDEV`, `st_ctim`).
+
+0.33.12 moves openkal-musl to 0.31.3, whose `realpath` answers for every name beneath a volume (`C:/a/`, `C:/a/../b`), so
+an image on Windows opens a git repository.
+
+0.33.11 moves openkal to 0.27.3, openkal-image to 0.9.0 and openkal-musl to 0.31.2, whose range admits that image
+loader: an image states the openkal version it needs, the runner runs the images built against openkal 0.18 and later,
+and refuses one that imports a name it lacks before any of it runs.
+
+0.33.10 moves openkal-image to 0.8.6, whose runner writes the call each task waits in only for a program that does not
+end when it is asked to, and never to a terminal.
+
+0.33.9 moves openkal-windows to 0.24.5, which makes a symbolic link at a name of any length and shows a write to a
+console whole whatever its length, and openkal-llvm-runtime to 0.22.3, in which the root of a name beneath a volume is
+the volume and its root directory.
+
+0.33.8 moves openkal-musl to 0.31.1, whose `statfs` answers for the volume that holds the name rather than for `/`,
+and openkal-image to 0.8.5: a program of the system that a launch record names observes its own path as its first
+argument, and a start by name takes as many arguments as it is given.
+
+0.33.7 is the openkal 0.27.2 family: openkal-linux 0.28.6, openkal-macos 0.25.2 and openkal-windows 0.24.3 report the
+processor time of a whole unit of processes (`kal_job_usage::cpu_ns`) and hold its limit (`KAL_JOB_LIMIT_PROCESSOR`);
+openkal-linux and openkal-macos also start a process without the network (`KAL_SPAWN_NO_NETWORK`: a seccomp filter on
+Linux, the sandbox on macOS), which openkal-windows does not claim.
+
+0.33.6 moves openkal-linux to 0.28.5, under which a network or cluster volume (NFS, Ceph, Lustre, GPFS, GFS2, OCFS2,
+eCryptfs) records whether a node may be started and makes links and second names: a runner built over the group marks
+the programs an image copies and unpacks there, and gives it the second names its C library's `link` asks for.
+
+0.33.5 moves openkal-windows to 0.24.2, whose import libraries are the target's machine's, and openkal-image to 0.8.3,
+whose loader leaves the instruction cache to the system's call on Windows; the runner exists on Windows on ARM64 too
+(`windows-aarch64`), built as `aarch64-windows-gnu`: clang has no LP64 environment for aarch64 COFF, which this
+group's C library needs, so that runner is built over the MinGW-w64 base rather than this group's hosted arrangement.
+
+0.33.4 moves openkal-linux to 0.28.2, whose lock over the whole file also takes `flock`, and openkal-image to 0.8.2,
+whose runners are built over it: an image and a program built for Linux that lock one file exclude each other.
+
+0.33.3 moves openkal-image to 0.8.1, whose okrun starts what a name's launch record states, and its runner states
+`argv0`, so a package's launcher tells the image the name it was started under.
+
+0.33.2 moves openkal-llvm-runtime to 0.22.2, in which the normal form of a name beneath a volume writes its root
+directory as `/`.
+
+0.33.1 moves openkal-llvm-runtime to 0.22.1, in which either separator separates beneath a volume, as the C library
+reads it.
+
+0.33.0 is the openkal 0.27.1 family: openkal-linux 0.28.1, openkal-macos 0.25.1, openkal-windows 0.24.1,
+openkal-freebsd 0.3.1 (with `openkal.event`), openkal-musl 0.31.0, openkal-llvm-runtime 0.22.0 and openkal-image
+0.8.0.
+
 ## What an image is observed and held by (0.23.0)
 
 Every frame of an image is a link of the frame-pointer chain, which the

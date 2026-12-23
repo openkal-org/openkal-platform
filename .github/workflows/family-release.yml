@@ -5,7 +5,8 @@ name: Family release
 #
 #   group     every member's tag and its GitCode mirror (the same bytes; on a
 #             pull request the platform itself is the tree under review, and
-#             its tag follows the merge); the
+#             its tag follows the merge, as does that of a member whose
+#             repository has a branch of the pull request's name); the
 #             open issues of the members' repositories, for the release notes;
 #             the group's one index change, written into mcpp-index's main and
 #             kept as an artifact (`index-change.patch`), from which the
@@ -58,7 +59,7 @@ jobs:
         run: |
           also=(); for spec in ${{ github.event.inputs.also }}; do also+=(--also "$spec"); done
           # On a pull request the platform is the tree under review: its tag follows the merge.
-          [ "$GITHUB_EVENT_NAME" = pull_request ] && also+=(--review)
+          [ "$GITHUB_EVENT_NAME" = pull_request ] && also+=(--review "$GITHUB_HEAD_REF")
           echo "ALSO=${also[*]}" >> "$GITHUB_ENV"
           python3 tools/family_release.py "${also[@]}" check | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Open issues of the members
@@ -143,6 +144,11 @@ jobs:
             echo "the published index lists the group"
           fi
           python3 "$RUNNER_TEMP/index/tools/ci/prepare_builtin_index.py" --home "$HOME/.mcpp" --source "$RUNNER_TEMP/index"
+          # The members under review with this tree, whose tags follow the merge.
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && curl -fsSL -o "$RUNNER_TEMP/unreleased.py" \
+               "https://raw.githubusercontent.com/openkal-org/openkal/$GITHUB_HEAD_REF/tools/unreleased.py"; then
+            PATH="$(dirname "$MCPP_NEW"):$PATH" python3 "$RUNNER_TEMP/unreleased.py" "$GITHUB_HEAD_REF"
+          fi
       - name: Both mcpp releases resolve and build an image of the group
         run: |
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("mcpp.toml","rb"))["package"]["version"])')
