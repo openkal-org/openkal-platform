@@ -77,7 +77,9 @@ runner writes the call each task waits in only for a program that does not end w
 and never to a terminal. 0.33.11 moves openkal to 0.27.3, openkal-image to 0.9.0 and openkal-musl to
 0.31.2, whose range admits that image loader: an image states the openkal version it needs, the runner
 runs the images built against openkal 0.18 and later, and refuses one that imports a name it lacks
-before any of it runs. The group is released as one index change (`tools/family_release.py`).
+before any of it runs. 0.33.12 moves openkal-musl to 0.31.3, whose `realpath` answers for every name
+beneath a volume (`C:/a/`, `C:/a/../b`), so an image on Windows opens a git repository. The group is
+released as one index change (`tools/family_release.py`).
 
 ## Checks
 
