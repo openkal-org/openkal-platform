@@ -74,7 +74,10 @@ openkal-windows to 0.24.5, which makes a symbolic link at a name of any length a
 console whole whatever its length, and openkal-llvm-runtime to 0.22.3, in which the root of a name
 beneath a volume is the volume and its root directory. 0.33.10 moves openkal-image to 0.8.6, whose
 runner writes the call each task waits in only for a program that does not end when it is asked to,
-and never to a terminal. The group is released as one index change (`tools/family_release.py`).
+and never to a terminal. 0.33.11 moves openkal to 0.27.3, openkal-image to 0.9.0 and openkal-musl to
+0.31.2, whose range admits that image loader: an image states the openkal version it needs, the runner
+runs the images built against openkal 0.18 and later, and refuses one that imports a name it lacks
+before any of it runs. The group is released as one index change (`tools/family_release.py`).
 
 ## Checks
 
