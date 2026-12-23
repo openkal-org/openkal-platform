@@ -417,6 +417,11 @@ the released mcpp and the one under review over the candidate index, and
 compares the global symbols of the C library and the C++ run-time with the
 previous patch's.
 
+A group is reviewed before its members are released: they are changed on branches
+of one name, and on a pull request each machine lists what those branches hold in
+its own copy of the index (openkal's `tools/unreleased.py`). The manifest names
+versions throughout, so what is reviewed is what is released.
+
 ## Checks
 
 | Check | What it asserts |

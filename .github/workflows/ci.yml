@@ -70,9 +70,23 @@ jobs:
           version: ${{ env.MCPP_VERSION }}
           xlings-version: ${{ env.XLINGS_VERSION }}
 
+      - name: The indexes, as mcpp fetches them
+        run: mcpp index update
+
+      - &unreleased
+        name: What the branches of this name hold and the index does not list yet
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          # openkal's tools/unreleased.py: before a release, the versions of the branches of
+          # this name are listed in this machine's index, as their releases will be.
+          at="https://raw.githubusercontent.com/openkal-org/openkal/$GITHUB_HEAD_REF/tools/unreleased.py"
+          curl -fsSL "$at" -o "$RUNNER_TEMP/unreleased.py" || { echo "openkal has no branch of this name"; exit 0; }
+          python=python3; [ "$RUNNER_OS" = Windows ] && python=python
+          "$python" "$RUNNER_TEMP/unreleased.py" "$GITHUB_HEAD_REF"
+
       - name: Every member and runner package is in the indexes mcpp reads
         run: |
-          mcpp index update
           mcpp index status | tee status.log
           synced=$(awk '$1 == "mcpplibs" { print $NF }' status.log)
           xim=$(awk '$1 == "xim" { print $NF }' status.log)
@@ -138,6 +152,8 @@ jobs:
             echo "$(cd "$(dirname "$built")" && pwd)" >> "$GITHUB_PATH"
             echo "under review: $("$built" --version)  (from $MCPP_SOURCE_REF)"
           fi
+
+      - *unreleased
 
       - name: The platform's tests
         env:
@@ -320,6 +336,8 @@ jobs:
           version: ${{ env.MCPP_VERSION }}
           xlings-version: ${{ env.XLINGS_VERSION }}
 
+      - *unreleased
+
       - name: The hosted program, thirty-two bit
         working-directory: checks/hosted
         run: |
@@ -380,6 +398,8 @@ jobs:
           version: ${{ env.MCPP_VERSION }}
           xlings-version: ${{ env.XLINGS_VERSION }}
 
+      - *unreleased
+
       - name: The hosted program, through the row's runner
         working-directory: checks/hosted
         run: |
@@ -439,6 +459,8 @@ jobs:
           version: ${{ env.MCPP_VERSION }}
           xlings-version: ${{ env.XLINGS_VERSION }}
 
+      - *unreleased
+
       # The provider's runner: dirun, xim's OVMF with its profile, and QEMU, installed by the
       # first run; the status returns through the board's exit.
       - name: The application, built and booted
@@ -491,6 +513,8 @@ jobs:
           echo "$(cd "$(dirname "$built")" && pwd)" >> "$GITHUB_PATH"
           echo "under review: $("$built" --version)  (from $MCPP_SOURCE_REF)"
 
+      - *unreleased
+
       - name: A C program and a C++ program that throws, on the machine
         working-directory: checks/sbi
         run: |
@@ -528,6 +552,8 @@ jobs:
         with:
           version: ${{ env.MCPP_VERSION }}
           xlings-version: ${{ env.XLINGS_VERSION }}
+
+      - *unreleased
 
       - name: okrun for i686-linux-musl
         run: |
@@ -596,6 +622,8 @@ jobs:
         with:
           version: ${{ env.MCPP_VERSION }}
           xlings-version: ${{ env.XLINGS_VERSION }}
+
+      - *unreleased
 
       # ibcs-us asks for the root identity and has it in a user namespace; a
       # runner image whose AppArmor refuses an unprivileged one is told to allow it.
@@ -670,6 +698,8 @@ jobs:
           version: ${{ env.MCPP_VERSION }}
           xlings-version: ${{ env.XLINGS_VERSION }}
 
+      - *unreleased
+
       - name: The DOS program (dev and release)
         working-directory: checks/dos
         run: |
@@ -737,6 +767,8 @@ jobs:
         with:
           version: ${{ env.MCPP_VERSION }}
           xlings-version: ${{ env.XLINGS_VERSION }}
+
+      - *unreleased
 
       - name: The musl rows, built for FreeBSD
         working-directory: checks/hosted
