@@ -28,7 +28,7 @@ A project selects another version for its images with
 
 ```toml
 [target.'cfg(os = "openkal")']
-platform = "openkal-platform@0.33.13"
+platform = "openkal-platform@0.33.14"
 ```
 
 `mcpp test` runs the test image; `checks/` build and run what the platform states on each system.

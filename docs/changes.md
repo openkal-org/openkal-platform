@@ -4,6 +4,10 @@ Newest first, as the README kept them before it was shortened; the README states
 
 ## The openkal 0.27 family (0.33)
 
+0.33.14 moves openkal-musl to 0.31.5, in which no thread has the number the first context is known by. A program that had
+started as many threads as its process identifier says could end with an access violation when a thread ended: the
+identifiers are small within a container and within a unit of processes that has its own.
+
 0.33.13 is the openkal 0.27.4 family: a unit of processes is held from outside, listed, paused and handed over; a started
 program is shown what it is granted at its names, with a network and an image loader of its own; a request to end reaches
 the program on every system; a directory's changes are kept apart; a message is sent without waiting for its reader; a
