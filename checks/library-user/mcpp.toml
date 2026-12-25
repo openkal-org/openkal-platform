@@ -1,0 +1,12 @@
+# A program of the machine's own system that uses the images of ../library, packed into `greeting' beside this
+# file: it is compiled by the system's toolchain, and carries the images and their run-time, which is that of the
+# platform above.
+[package]
+name    = "library-user"
+version = "0.1.0"
+
+[dependencies]
+greeting = { path = "greeting" }
+
+[target.'cfg(os = "openkal")']
+platform = { path = "../.." }

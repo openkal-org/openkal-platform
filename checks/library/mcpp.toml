@@ -1,0 +1,14 @@
+# A library of C++ published once for every system (0.34.0): packed here as images, with the interface that
+# `openkal-interface' makes of its header, and used by ../library-user, a program of the machine's own system.
+[package]
+name    = "greeting"
+version = "0.1.0"
+
+[targets.greeting]
+kind = "lib"
+
+[build]
+include_dirs = ["include"]
+
+[target.'cfg(os = "openkal")']
+platform = { path = "../.." }

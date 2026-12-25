@@ -2,6 +2,28 @@
 
 Newest first, as the README kept them before it was shortened; the README states the current release.
 
+## A standard library built once (0.34)
+
+0.34.0 names libokrt 1.0.0 as the standard library of an image (`sysroot`): the C library, the C++ run-time and the
+compiler's of `[platform.layers]`, released as one library with its headers and its modules, for x86_64, aarch64 and i686.
+A project compiles its own sources alone. A program carries what it uses of the library; a library image, and a program
+that loads one, use one copy for the process, so that memory, objects and exceptions pass between them. A project's
+`sysroot = "source"` has the layers built with it, as before, and so has a package of its graph that supplies one of them.
+
+It names `openkal-interface` as the program that makes the interface of a library published as an image (`interface`):
+a program of Linux, macOS or Windows uses the library by its own headers or modules. Its group has `openkal-plugin`, plugins
+of C and C++ programs, which a program or a plugin depends on (openkal-image docs/plugin.md).
+
+Every C++ unit is compiled for what the images of one process agree on: the binary interface of clang 23
+(`-fclang-abi-compat=23`), and no assumption that a class has one table of virtual functions
+(`-fno-assume-unique-vtables`).
+
+It is the openkal 0.27.5 family: `KAL_LOCK_ASK` asks who holds bytes of a file without taking them; what one open file holds
+is a set of bytes, of which a later lock replaces a part; and the loader's operations have names of their own (`oki_*`).
+openkal-linux 0.28.9, openkal-macos 0.25.5, openkal-windows 0.24.8 (a volume mounted at a directory is a directory),
+openkal-image 0.10.0, openkal-musl 0.32.0 (`fcntl` with `F_GETLK` and `F_OFD_GETLK`, a volume's root in a name) and
+openkal-llvm-runtime 0.23.0. It requires mcpp 2026.12.26.1.
+
 ## The openkal 0.27 family (0.33)
 
 0.33.14 moves openkal-musl to 0.31.5, in which no thread has the number the first context is known by. A program that had

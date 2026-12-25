@@ -60,6 +60,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # The packages one repository releases under one tag and one archive.
 REPOSITORY = {"openkal-ld": "openkal-image", "openkal-run": "openkal-image",
               "openkal-tools": "openkal-image", "openkal-bind": "openkal-image",
+              "openkal-interface": "openkal-image", "openkal-plugin": "openkal-image",
               "openkal-dos-tools": "openkal-dos"}
 INDEX_RAW = "https://raw.githubusercontent.com/mcpplibs/mcpp-index/main/pkgs/o/{}.lua"
 # The layers whose objects an image links, by the directory mcpp builds them into.
@@ -168,7 +169,7 @@ def index(members, checkout, review=None):
     added = []
     for name, version in members.items():
         path = checkout / "pkgs/o" / f"{name}.lua"
-        text = path.read_text(encoding="utf-8")
+        text = path.read_text(encoding="utf-8") if path.is_file() else ""
         if listed(text, version):
             continue
         github, gitcode = urls(name, version)
@@ -178,6 +179,8 @@ def index(members, checkout, review=None):
             continue
         if not data or not mirror or hashlib.sha256(data).digest() != hashlib.sha256(mirror).digest():
             sys.exit(f"{name} {version}: the tag or its mirror is missing, or they differ; run `check`")
+        if not text:
+            sys.exit(f"{name}: the index has no entry of it yet; its first one, with its description, is written there")
         sha = hashlib.sha256(data).hexdigest()
         # Newest first in each system's table, as the descriptors are written.
         text, n = re.subn(r'(\n\s*(?:linux|macosx|windows)\s*=\s*\{\n)',
