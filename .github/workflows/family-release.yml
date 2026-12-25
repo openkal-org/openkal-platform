@@ -82,13 +82,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: index-change
-      - id: newer
-        uses: ./.github/actions/which-mcpp
-        with:
-          asked: ${{ github.event.inputs.mcpp }}
       - uses: mcpp-community/setup-mcpp@v1
         with:
-          version: ${{ steps.newer.outputs.version }}
+          version: ${{ github.event.inputs.mcpp || 'latest' }}
+          candidate: ${{ github.head_ref }}
       - name: The older engine, the one the platform states as its floor
         run: |
           # A program of its own beside the other: a release is one bundle, which takes its unpacked tree as

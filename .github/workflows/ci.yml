@@ -45,22 +45,7 @@ env:
   MCPP_VERSION: 2026.12.26.1
 
 jobs:
-  measured:
-    name: the mcpp this run measures with
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    outputs:
-      mcpp: ${{ steps.which.outputs.version }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: which
-        uses: ./.github/actions/which-mcpp
-        with:
-          asked: ${{ github.event.inputs.mcpp }}
-          release: ${{ env.MCPP_VERSION }}
-
   resolves:
-    needs: measured
     name: every member is in the index mcpp reads
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -70,9 +55,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
+      - &mcpp
+        uses: mcpp-community/setup-mcpp@v1
         with:
-          version: ${{ needs.measured.outputs.mcpp }}
+          version: ${{ github.event.inputs.mcpp || env.MCPP_VERSION }}
+          candidate: ${{ github.head_ref }}
 
       - name: The indexes, as mcpp fetches them
         run: mcpp index update
@@ -102,7 +89,7 @@ jobs:
           python3 tools/family_release.py visible "$synced" --xim "$xim" | tee -a "$GITHUB_STEP_SUMMARY"
 
   platform:
-    needs: [measured, resolves]
+    needs: resolves
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
@@ -123,9 +110,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
-        with:
-          version: ${{ needs.measured.outputs.mcpp }}
+      - *mcpp
 
       - *unreleased
 
@@ -298,7 +283,7 @@ jobs:
   # itself: the hosted program, and the specification's conformance suite through
   # the platform, over the implementation at the group's version.
   i686:
-    needs: [measured, resolves]
+    needs: resolves
     name: i686-linux-musl (built and run on Linux x86_64)
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -308,9 +293,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
-        with:
-          version: ${{ needs.measured.outputs.mcpp }}
+      - *mcpp
 
       - *unreleased
 
@@ -359,7 +342,7 @@ jobs:
   # whose programs start one another, through the kernel's registration of the
   # translator for riscv64 executables.
   riscv64:
-    needs: [measured, resolves]
+    needs: resolves
     name: riscv64-linux-musl (built on Linux x86_64, run under qemu-user)
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -369,9 +352,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
-        with:
-          version: ${{ needs.measured.outputs.mcpp }}
+      - *mcpp
 
       - *unreleased
 
@@ -419,7 +400,7 @@ jobs:
           fi
 
   uefi:
-    needs: [measured, resolves]
+    needs: resolves
     name: x86_64-uefi (built on Linux x86_64, run under OVMF)
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -429,9 +410,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
-        with:
-          version: ${{ needs.measured.outputs.mcpp }}
+      - *mcpp
 
       - *unreleased
 
@@ -458,7 +437,7 @@ jobs:
   # and a C++ program that throws and catches, built over openkal-opensbi and run by QEMU's `virt'
   # with OpenSBI; each status leaves the machine through its test finisher.
   sbi:
-    needs: [measured, resolves]
+    needs: resolves
     name: riscv64-none-musl (built on Linux x86_64, run under QEMU virt with OpenSBI)
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -468,9 +447,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
-        with:
-          version: ${{ needs.measured.outputs.mcpp }}
+      - *mcpp
 
       - *unreleased
 
@@ -497,7 +474,7 @@ jobs:
   # checks/i386 in both modes, checked by okld, and run by okrun built for
   # i686-linux-musl from the openkal-image release this group names.
   i686-openkal:
-    needs: [measured, resolves]
+    needs: resolves
     name: i686-openkal (an ok image of i386, run on Linux x86_64)
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -507,9 +484,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
-        with:
-          version: ${{ needs.measured.outputs.mcpp }}
+      - *mcpp
 
       - *unreleased
 
@@ -566,7 +541,7 @@ jobs:
   # interfaces the emulation has. The runs are under an emulation of the
   # interface on Linux x86_64, none on a System V kernel.
   svr4:
-    needs: [measured, resolves]
+    needs: resolves
     name: i686-svr4-musl (built on Linux x86_64, run under ibcs-us)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -576,9 +551,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
-        with:
-          version: ${{ needs.measured.outputs.mcpp }}
+      - *mcpp
 
       - *unreleased
 
@@ -623,7 +596,7 @@ jobs:
         working-directory: checks/svr4
         run: |
           # The emulator the runner installed, among the packages mcpp holds.
-          ibcs=$(find "$HOME/.mcpp" "$HOME/.xlings" -path '*xim-x-ibcs-us/*/bin/ibcs-us' -type f 2>/dev/null | sort | tail -1 || true)
+          ibcs=$(find "$HOME/.mcpp" "$HOME/.xlings" "${RUNNER_TEMP:-/tmp}" -path '*xim-x-ibcs-us/*/bin/ibcs-us' -type f 2>/dev/null | sort | tail -1 || true)
           [ -n "$ibcs" ] || { echo "::error::ibcs-us is not installed"; exit 1; }
           p=$(find "$PWD/target/i686-svr4-musl" -path '*bin/svr4' -type f | head -1)
           for interface in per_solaris per_osr5; do
@@ -640,7 +613,7 @@ jobs:
   # run by the provider's runner, dirun with DOSBox Staging; and the i386 ok
   # image packed as one DOS program, the core runner carrying it, and run there.
   dos:
-    needs: [measured, resolves]
+    needs: resolves
     name: i686-dos-musl (built on Linux x86_64, run under DOSBox Staging)
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -650,9 +623,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
-        with:
-          version: ${{ needs.measured.outputs.mcpp }}
+      - *mcpp
 
       - *unreleased
 
@@ -709,7 +680,7 @@ jobs:
           [ "$status" -eq 7 ] || { echo "::error::the carried image returned $status, not 7"; exit 1; }
 
   freebsd:
-    needs: [measured, resolves]
+    needs: resolves
     name: freebsd (built for x86_64 and aarch64, run in a VM)
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -719,9 +690,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
-        with:
-          version: ${{ needs.measured.outputs.mcpp }}
+      - *mcpp
 
       - *unreleased
 
