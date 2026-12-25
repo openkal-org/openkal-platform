@@ -20,7 +20,7 @@ Every C++ unit is compiled for what the images of one process agree on: the bina
 
 It is the openkal 0.27.5 family: `KAL_LOCK_ASK` asks who holds bytes of a file without taking them; what one open file holds
 is a set of bytes, of which a later lock replaces a part; and the loader's operations have names of their own (`oki_*`).
-openkal-linux 0.28.9, openkal-macos 0.25.5, openkal-windows 0.24.8 (a volume mounted at a directory is a directory),
+openkal-linux 0.28.9, openkal-macos 0.25.7, openkal-windows 0.24.8 (a volume mounted at a directory is a directory),
 openkal-image 0.10.0, openkal-musl 0.32.0 (`fcntl` with `F_GETLK` and `F_OFD_GETLK`, a volume's root in a name) and
 openkal-llvm-runtime 0.23.0. It requires mcpp 2026.12.26.1.
 
