@@ -6,7 +6,7 @@ nothing but its sources:
 
 ```bash
 mcpp run  --target x86_64-openkal      # built as app.oke, run by okrun
-mcpp test --target aarch64-openkal
+mcpp test --target aarch64-openkal     # on an aarch64 machine, or through `run_under`
 mcpp pack --target openkal             # one package: every architecture, launchers
 mcpp pack --target openkal --mode self-contained   # the runner inside, nothing to install
 mcpp pack --target openkal --pkg-format okb        # one file okrun runs on any system
