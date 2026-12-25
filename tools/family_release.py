@@ -51,6 +51,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 import urllib.error
 import urllib.request
@@ -77,17 +78,28 @@ def group(also):
     return members
 
 
-def fetch(url, binary=True):
+def fetch(url, binary=True, required=True):
+    """What the address answers, or None where there is nothing (404). A failure of the way there is tried again and
+    then ends the command: it says nothing of what is there. Where it is not `required`, it is None as well."""
     request = urllib.request.Request(url, headers={"User-Agent": "openkal-family-release"})
     token = os.environ.get("GITHUB_TOKEN")
     if token and url.startswith("https://api.github.com/"):
         request.add_header("Authorization", f"Bearer {token}")
-    try:
-        with urllib.request.urlopen(request, timeout=120) as response:
-            data = response.read()
-    except (urllib.error.HTTPError, urllib.error.URLError):
-        return None
-    return data if binary else data.decode("utf-8")
+    for attempt in range(1, 5):
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                data = response.read()
+            return data if binary else data.decode("utf-8")
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            failure = e
+        except OSError as e:
+            failure = e
+        time.sleep(5 * attempt)
+    if required:
+        sys.exit(f"{url}: {failure}")
+    return None
 
 
 def urls(name, version):
@@ -244,7 +256,7 @@ def defects(members):
         if repo in seen:
             continue
         seen.add(repo)
-        text = fetch(f"https://api.github.com/repos/openkal-org/{repo}/issues?state=open&per_page=100", binary=False)
+        text = fetch(f"https://api.github.com/repos/openkal-org/{repo}/issues?state=open&per_page=100", binary=False, required=False)
         if text is None:
             print(f"- {repo}: the issues could not be read")
             continue
