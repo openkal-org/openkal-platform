@@ -14,15 +14,19 @@ It names `openkal-interface` as the program that makes the interface of a librar
 a program of Linux, macOS or Windows uses the library by its own headers or modules. Its group has `openkal-plugin`, plugins
 of C and C++ programs, which a program or a plugin depends on (openkal-image docs/plugin.md).
 
+On Windows the runner that a package holds, and a program that carries its image, give the image's main thread the stack
+`okrun` gives it, 8 MiB; it had 1 MiB, and a program that needed more ended without a word. A package made with an earlier
+version has the runner of that version, and is packed again.
+
 Every C++ unit is compiled for what the images of one process agree on: the binary interface of clang 23
 (`-fclang-abi-compat=23`), and no assumption that a class has one table of virtual functions
 (`-fno-assume-unique-vtables`).
 
 It is the openkal 0.27.5 family: `KAL_LOCK_ASK` asks who holds bytes of a file without taking them; what one open file holds
 is a set of bytes, of which a later lock replaces a part; and the loader's operations have names of their own (`oki_*`).
-openkal-linux 0.28.10, openkal-macos 0.25.7, openkal-windows 0.24.8 (a volume mounted at a directory is a directory),
-openkal-image 0.10.0, openkal-musl 0.32.0 (`fcntl` with `F_GETLK` and `F_OFD_GETLK`, a volume's root in a name) and
-openkal-llvm-runtime 0.23.0. It requires mcpp 2026.12.26.1.
+openkal-linux 0.28.10, openkal-macos 0.25.7, openkal-windows 0.24.9 (a volume mounted at a directory is a directory; an
+exhausted stack is reported), openkal-image 0.10.1 (one loader for a process), openkal-musl 0.32.0 (`fcntl` with `F_GETLK` and
+`F_OFD_GETLK`, a volume's root in a name) and openkal-llvm-runtime 0.23.0. It requires mcpp 2026.12.26.1.
 
 ## The openkal 0.27 family (0.33)
 
