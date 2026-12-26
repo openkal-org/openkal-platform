@@ -26,16 +26,9 @@ name: CI
 #   freebsd     the musl rows of FreeBSD are built here and run in a FreeBSD VM,
 #               with okrun built for them running an ok image there
 #
-# The platform is read by mcpp 2026.10.30.1 and later (SPEC-013, SPEC-015). CI
-# measures with 2026.10.31.3: from 2026.10.31.2 a set's Windows launcher is built
-# over the platform of mcpp's own openkal rows rather than the one a project
-# selects, whose version group may name another openkal than the launcher's os.
-# A dispatch, or the repository variable MCPP_SOURCE_REF, may name a branch of
-# mcpp instead, which the latest released mcpp builds and which is then used.
-# 0.23.0 measures with 2026.11.3.1: from it the std module is compiled with
-# the platform's compile words, and this platform's `-fcf-protection=full`
-# recorded in an importer's command and not in the module's refused the import
-# (the release candidate, through MCPP_SOURCE_REF, until it is released).
+# The mcpp it measures with is the release `MCPP_VERSION' names. A pull request whose branch mcpp has a
+# branch of the same name for takes the newest candidate that branch built, so that a change of both is
+# measured before either is released; a dispatch may name a release or a candidate (`run:<number>').
 
 on:
   push:
@@ -43,16 +36,13 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      mcpp_ref:
-        description: "Branch of mcpp-community/mcpp to build and test with (empty = the released mcpp)"
+      mcpp:
+        description: "A release of mcpp, or run:<number> for a candidate (empty = the release this workflow names)"
         required: false
         default: ""
 
 env:
-  MCPP_SOURCE_REF: ${{ github.event.inputs.mcpp_ref || vars.MCPP_SOURCE_REF || '' }}
-  MCPP_VERSION: 2026.12.13.1
-  XLINGS_VERSION: v2026.12.5.3
-  XLINGS_NON_INTERACTIVE: '1'
+  MCPP_VERSION: 2026.12.26.1
 
 jobs:
   resolves:
@@ -65,10 +55,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
+      - &mcpp
+        uses: mcpp-community/setup-mcpp@v1
         with:
-          version: ${{ env.MCPP_VERSION }}
-          xlings-version: ${{ env.XLINGS_VERSION }}
+          version: ${{ github.event.inputs.mcpp || env.MCPP_VERSION }}
+          candidate: ${{ github.head_ref }}
 
       - name: The indexes, as mcpp fetches them
         run: mcpp index update
@@ -77,11 +68,14 @@ jobs:
         name: What the branches of this name hold and the index does not list yet
         if: github.event_name == 'pull_request'
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           # openkal's tools/unreleased.py: before a release, the versions of the branches of
           # this name are listed in this machine's index, as their releases will be.
           at="https://raw.githubusercontent.com/openkal-org/openkal/$GITHUB_HEAD_REF/tools/unreleased.py"
-          curl -fsSL "$at" -o "$RUNNER_TEMP/unreleased.py" || { echo "openkal has no branch of this name"; exit 0; }
+          git ls-remote --exit-code --heads https://github.com/openkal-org/openkal.git "$GITHUB_HEAD_REF" > /dev/null || { [ $? = 2 ] && echo "openkal has no branch of this name" && exit 0; exit 1; }
+          curl -fsSL --retry 5 --retry-all-errors "$at" -o "$RUNNER_TEMP/unreleased.py"
           python=python3; [ "$RUNNER_OS" = Windows ] && python=python
           "$python" "$RUNNER_TEMP/unreleased.py" "$GITHUB_HEAD_REF"
 
@@ -116,42 +110,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install xlings and mcpp (Unix)
-        if: runner.os != 'Windows'
-        run: |
-          curl -fsSL https://raw.githubusercontent.com/openxlings/xlings/main/tools/other/quick_install.sh \
-            | bash -s "$XLINGS_VERSION"
-          echo "$HOME/.xlings/subos/current/bin" >> "$GITHUB_PATH"
-
-      - name: Install xlings and mcpp (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          irm https://d2learn.org/xlings-install.ps1.txt | iex
-          "$env:USERPROFILE\.xlings\subos\current\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-
-      - name: The mcpp under cross-validation
-        run: |
-          want="mcpp@$MCPP_VERSION"
-          [ -n "${MCPP_SOURCE_REF:-}" ] && want=mcpp
-          for attempt in 1 2 3 4 5 6; do
-            xlings update > /dev/null 2>&1 || true
-            if xlings install "$want" -y -g; then break; fi
-            [ "$attempt" = 6 ] && { echo "::error::mcpp could not be installed"; exit 1; }
-            sleep 60
-          done
-          mcpp --version
-          mcpp self config --mirror GLOBAL
-          if [ -n "${MCPP_SOURCE_REF:-}" ]; then
-            src="$RUNNER_TEMP/mcpp-src"
-            git clone --quiet --depth 1 --branch "$MCPP_SOURCE_REF" https://github.com/mcpp-community/mcpp.git "$src"
-            rm -f "$src/.xlings.json"
-            ( cd "$src" && mcpp build --release )
-            built=$(find "$src/target" -type f \( -name mcpp -o -name mcpp.exe \) -path '*/bin/*' | head -1)
-            [ -n "$built" ] || { echo "::error::mcpp did not build from $MCPP_SOURCE_REF"; exit 1; }
-            echo "$(cd "$(dirname "$built")" && pwd)" >> "$GITHUB_PATH"
-            echo "under review: $("$built" --version)  (from $MCPP_SOURCE_REF)"
-          fi
+      - *mcpp
 
       - *unreleased
 
@@ -159,23 +118,8 @@ jobs:
         env:
           MCPP_TOOL_BUILD_VERBOSE: '1'
         run: |
-          set +e
           mcpp test -v 2>&1 | tee tests.log
-          rc=${PIPESTATUS[0]}
-          set -e
           grep -Eq "image_test .*ok" tests.log || { echo "::error::the test image did not run or did not pass"; exit 1; }
-          # mcpp#1085 (since 2026.11.22.1): on x86_64 Windows the i686 image's leg asks for a runner
-          # built as a windows-i686 program, which this platform does not state, and is reported not
-          # run instead of built, not run. That leg alone is admitted until a release carries the fix.
-          if [ "$rc" -ne 0 ]; then
-            legs=$(grep -E "^ *legs result" tests.log | tail -1)
-            if [ "$RUNNER_OS" = Windows ] && echo "$legs" | grep -q " 0 failed;" && echo "$legs" | grep -q " 1 not run" \
-               && grep -q "carrier is built as a program of windows-i686" tests.log; then
-              echo "::warning::the i686 image's leg is not run on Windows (mcpp#1085)"
-            else
-              exit "$rc"
-            fi
-          fi
 
       - name: An ok image that declares nothing (run, the set's tree, self-contained, one target, single file, okb)
         working-directory: checks/image
@@ -243,6 +187,14 @@ jobs:
           py=python3; command -v python3 > /dev/null 2>&1 && python3 -c '' 2>/dev/null || py=python
           "$py" .github/scripts/check-debug-producer.py --arch '${{ matrix.arch }}'
 
+      # The layers built with the project, where it does not take the library built from them (0.34.0).
+      - name: An ok image whose standard library is built from source
+        if: matrix.arch == 'x86_64' && runner.os == 'Linux'
+        working-directory: checks/image
+        run: |
+          mcpp run --target '${{ matrix.arch }}-openkal' --sysroot source -- one two | tee source.log
+          grep -q "image ok: 3 args" source.log || { echo "::error::the image built from the layers"; exit 1; }
+
       - name: ThinLTO keeps thread-local storage emulated
         working-directory: checks/lto
         run: |
@@ -286,6 +238,16 @@ jobs:
           SNAPSHOT_CHECK_NAME=set "$okrun" "$image" three | tr -d '\r' | tee third.log
           grep -q 'named: set' third.log && grep -q -- '-- failures: 0 --' third.log \
             || { echo "::error::a start whose named value differs observed the snapshot's"; exit 1; }
+
+      # A LIBRARY FOR EVERY SYSTEM (0.34.0): its images hold the library once for each architecture; the
+      # program is of this machine's own system and toolchain, and is given the interface made of the header.
+      - name: A library packed as images, used by a program of this system
+        run: |
+          ( cd checks/library && mcpp pack greeting --target openkal --pkg-format dir -o ../library-user/greeting )
+          cd checks/library-user
+          mcpp run ${{ matrix.host }} | tee run.log
+          grep -q "library ok: hello, reader; bonjour, reader (1 greeted, not in tlh)" run.log \
+            || { echo "::error::a program of this system did not use the library's images"; exit 1; }
 
       - name: The hosted arrangement
         working-directory: checks/hosted
@@ -331,10 +293,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
-        with:
-          version: ${{ env.MCPP_VERSION }}
-          xlings-version: ${{ env.XLINGS_VERSION }}
+      - *mcpp
 
       - *unreleased
 
@@ -393,10 +352,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
-        with:
-          version: ${{ env.MCPP_VERSION }}
-          xlings-version: ${{ env.XLINGS_VERSION }}
+      - *mcpp
 
       - *unreleased
 
@@ -454,10 +410,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
-        with:
-          version: ${{ env.MCPP_VERSION }}
-          xlings-version: ${{ env.XLINGS_VERSION }}
+      - *mcpp
 
       - *unreleased
 
@@ -482,9 +435,7 @@ jobs:
 
   # THE MACHINE WITH NO OPERATING SYSTEM ABOVE RISC-V SBI (0.32.0): `riscv64-none-musl', a C program
   # and a C++ program that throws and catches, built over openkal-opensbi and run by QEMU's `virt'
-  # with OpenSBI; each status leaves the machine through its test finisher. A row a platform defines
-  # with no system is read by mcpp from the release after 2026.11.22.1 (mcpp-community/mcpp#1006),
-  # which MCPP_SOURCE_REF names until it is released.
+  # with OpenSBI; each status leaves the machine through its test finisher.
   sbi:
     needs: resolves
     name: riscv64-none-musl (built on Linux x86_64, run under QEMU virt with OpenSBI)
@@ -496,22 +447,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
-        with:
-          version: ${{ env.MCPP_VERSION }}
-          xlings-version: ${{ env.XLINGS_VERSION }}
-
-      - name: The mcpp under cross-validation
-        run: |
-          [ -n "${MCPP_SOURCE_REF:-}" ] || exit 0
-          src="$RUNNER_TEMP/mcpp-src"
-          git clone --quiet --depth 1 --branch "$MCPP_SOURCE_REF" https://github.com/mcpp-community/mcpp.git "$src"
-          rm -f "$src/.xlings.json"
-          ( cd "$src" && mcpp build --release )
-          built=$(find "$src/target" -type f -name mcpp -path '*/bin/*' | head -1)
-          [ -n "$built" ] || { echo "::error::mcpp did not build from $MCPP_SOURCE_REF"; exit 1; }
-          echo "$(cd "$(dirname "$built")" && pwd)" >> "$GITHUB_PATH"
-          echo "under review: $("$built" --version)  (from $MCPP_SOURCE_REF)"
+      - *mcpp
 
       - *unreleased
 
@@ -548,10 +484,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
-        with:
-          version: ${{ env.MCPP_VERSION }}
-          xlings-version: ${{ env.XLINGS_VERSION }}
+      - *mcpp
 
       - *unreleased
 
@@ -618,10 +551,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
-        with:
-          version: ${{ env.MCPP_VERSION }}
-          xlings-version: ${{ env.XLINGS_VERSION }}
+      - *mcpp
 
       - *unreleased
 
@@ -666,7 +596,7 @@ jobs:
         working-directory: checks/svr4
         run: |
           # The emulator the runner installed, among the packages mcpp holds.
-          ibcs=$(find "$HOME/.mcpp" "$HOME/.xlings" -path '*xim-x-ibcs-us/*/bin/ibcs-us' -type f 2>/dev/null | sort | tail -1 || true)
+          ibcs=$(find "$HOME/.mcpp" "$HOME/.xlings" "${RUNNER_TEMP:-/tmp}" -path '*xim-x-ibcs-us/*/bin/ibcs-us' -type f 2>/dev/null | sort | tail -1 || true)
           [ -n "$ibcs" ] || { echo "::error::ibcs-us is not installed"; exit 1; }
           p=$(find "$PWD/target/i686-svr4-musl" -path '*bin/svr4' -type f | head -1)
           for interface in per_solaris per_osr5; do
@@ -693,10 +623,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
-        with:
-          version: ${{ env.MCPP_VERSION }}
-          xlings-version: ${{ env.XLINGS_VERSION }}
+      - *mcpp
 
       - *unreleased
 
@@ -763,10 +690,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: mcpp-community/setup-mcpp@v1
-        with:
-          version: ${{ env.MCPP_VERSION }}
-          xlings-version: ${{ env.XLINGS_VERSION }}
+      - *mcpp
 
       - *unreleased
 

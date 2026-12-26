@@ -51,6 +51,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 import urllib.error
 import urllib.request
@@ -59,6 +60,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # The packages one repository releases under one tag and one archive.
 REPOSITORY = {"openkal-ld": "openkal-image", "openkal-run": "openkal-image",
               "openkal-tools": "openkal-image", "openkal-bind": "openkal-image",
+              "openkal-interface": "openkal-image", "openkal-plugin": "openkal-image",
               "openkal-dos-tools": "openkal-dos"}
 INDEX_RAW = "https://raw.githubusercontent.com/mcpplibs/mcpp-index/main/pkgs/o/{}.lua"
 # The layers whose objects an image links, by the directory mcpp builds them into.
@@ -77,17 +79,42 @@ def group(also):
     return members
 
 
-def fetch(url, binary=True):
-    request = urllib.request.Request(url, headers={"User-Agent": "openkal-family-release"})
+def addresses(url):
+    """The address, and for a file of a repository the one GitHub's API has for it: the server of the files alone is
+    at times too busy to answer for minutes."""
+    out = [urllib.request.Request(url, headers={"User-Agent": "openkal-family-release"})]
     token = os.environ.get("GITHUB_TOKEN")
-    if token and url.startswith("https://api.github.com/"):
-        request.add_header("Authorization", f"Bearer {token}")
-    try:
-        with urllib.request.urlopen(request, timeout=120) as response:
-            data = response.read()
-    except (urllib.error.HTTPError, urllib.error.URLError):
-        return None
-    return data if binary else data.decode("utf-8")
+    raw = re.fullmatch(r"https://raw\.githubusercontent\.com/([^/]+/[^/]+)/([^/]+)/(.+)", url)
+    if token and raw:
+        repository, ref, path = raw.groups()
+        out.append(urllib.request.Request(f"https://api.github.com/repos/{repository}/contents/{path}?ref={ref}",
+                                          headers={"User-Agent": "openkal-family-release",
+                                                   "Accept": "application/vnd.github.raw+json"}))
+    for request in out:
+        if token and request.full_url.startswith("https://api.github.com/"):
+            request.add_header("Authorization", f"Bearer {token}")
+    return out
+
+
+def fetch(url, binary=True, required=True):
+    """What the address answers, or None where there is nothing (404). A failure of the way there is tried again and
+    then ends the command: it says nothing of what is there. Where it is not `required`, it is None as well."""
+    asked = addresses(url)
+    for attempt in range(1, 7):
+        try:
+            with urllib.request.urlopen(asked[(attempt - 1) % len(asked)], timeout=120) as response:
+                data = response.read()
+            return data if binary else data.decode("utf-8")
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            failure = e
+        except OSError as e:
+            failure = e
+        time.sleep(5 * attempt)
+    if required:
+        sys.exit(f"{url}: {failure}")
+    return None
 
 
 def urls(name, version):
@@ -156,7 +183,7 @@ def index(members, checkout, review=None):
     added = []
     for name, version in members.items():
         path = checkout / "pkgs/o" / f"{name}.lua"
-        text = path.read_text(encoding="utf-8")
+        text = path.read_text(encoding="utf-8") if path.is_file() else ""
         if listed(text, version):
             continue
         github, gitcode = urls(name, version)
@@ -166,6 +193,8 @@ def index(members, checkout, review=None):
             continue
         if not data or not mirror or hashlib.sha256(data).digest() != hashlib.sha256(mirror).digest():
             sys.exit(f"{name} {version}: the tag or its mirror is missing, or they differ; run `check`")
+        if not text:
+            sys.exit(f"{name}: the index has no entry of it yet; its first one, with its description, is written there")
         sha = hashlib.sha256(data).hexdigest()
         # Newest first in each system's table, as the descriptors are written.
         text, n = re.subn(r'(\n\s*(?:linux|macosx|windows)\s*=\s*\{\n)',
@@ -244,7 +273,7 @@ def defects(members):
         if repo in seen:
             continue
         seen.add(repo)
-        text = fetch(f"https://api.github.com/repos/openkal-org/{repo}/issues?state=open&per_page=100", binary=False)
+        text = fetch(f"https://api.github.com/repos/openkal-org/{repo}/issues?state=open&per_page=100", binary=False, required=False)
         if text is None:
             print(f"- {repo}: the issues could not be read")
             continue

@@ -29,8 +29,8 @@ on:
         description: "Packages released with the group, as NAME@VERSION separated by spaces (os@0.3.1)"
         required: false
         default: ""
-      mcpp_ref:
-        description: "Branch of mcpp-community/mcpp to resolve with as the mcpp under review (empty = the released mcpp)"
+      mcpp:
+        description: "The newer mcpp to resolve with: a release, or run:<number> for a candidate (empty = the latest release)"
         required: false
         default: ""
 
@@ -44,9 +44,6 @@ defaults:
     shell: bash
 
 env:
-  MCPP_SOURCE_REF: ${{ github.event.inputs.mcpp_ref || vars.MCPP_SOURCE_REF || '' }}
-  XLINGS_VERSION: v2026.12.5.3
-  XLINGS_NON_INTERACTIVE: '1'
   GITHUB_TOKEN: ${{ github.token }}
 
 jobs:
@@ -85,55 +82,27 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: index-change
-      - name: xlings, the released mcpp and the one under review
+      - uses: mcpp-community/setup-mcpp@v1
+        with:
+          version: ${{ github.event.inputs.mcpp || 'latest' }}
+          candidate: ${{ github.head_ref }}
+      - name: The older engine, the one the platform states as its floor
         run: |
-          curl -fsSL https://raw.githubusercontent.com/openxlings/xlings/main/tools/other/quick_install.sh | bash -s "$XLINGS_VERSION"
-          export PATH="$HOME/.xlings/subos/current/bin:$PATH"
-          echo "$HOME/.xlings/subos/current/bin" >> "$GITHUB_PATH"
-          # The older engine is the one the platform states as its floor.
+          # A program of its own beside the other: a release is one bundle, which takes its unpacked tree as
+          # its home unless one is stated, and this job prepares the candidate index in ~/.mcpp. The floor
+          # that is not released yet is the candidate itself.
           floor=$(python3 -c 'import tomllib; print(tomllib.load(open("mcpp.toml","rb"))["package"]["mcpp"].lstrip(">= "))')
-          for attempt in 1 2 3 4 5; do
-            xlings update > /dev/null 2>&1 || true
-            if xlings install "mcpp@$floor" -y -g; then break; fi
-            [ "$attempt" = 5 ] && exit 1
-            sleep 60
-          done
-          previous=$(command -v mcpp)
-          echo "MCPP_OLD=$previous" >> "$GITHUB_ENV"
-          current="$previous"
-          if [ -n "$MCPP_SOURCE_REF" ]; then
-            src="$RUNNER_TEMP/mcpp-src"
-            git clone --quiet --depth 1 --branch "$MCPP_SOURCE_REF" https://github.com/mcpp-community/mcpp.git "$src"
-            rm -f "$src/.xlings.json"
-            ( cd "$src" && mcpp build --release )
-            current=$(find "$src/target" -type f -name mcpp -path '*/bin/*' | head -1)
-          else
-            # THE NEWEST RELEASED ENGINE, AS A PROGRAM OF ITS OWN. Through the one
-            # shim, `xlings install mcpp' left the floor active and both names ran
-            # it (measured on 0.32.2: 2026.11.17.1 twice), so the newest engine was
-            # never asked; and the previous patch, whose group lags the index's
-            # newest openkal, no longer resolves with the floor (a request the
-            # group does not bind takes the newest version: mcpp#956, fixed in
-            # 2026.11.19.1).
-            #
-            # From mcpp 2026.12.20.1 a release is one openkal bundle for every
-            # platform and has no per-platform archive (the archive's name
-            # answered 404 for 2026.12.20.2). The bundle takes its unpacked tree
-            # as its home unless one is stated: this job states ~/.mcpp, where
-            # the candidate index is prepared.
-            latest=$(curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" \
-              https://api.github.com/repos/mcpp-community/mcpp/releases/latest \
-              | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')
-            curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o "$RUNNER_TEMP/mcpp-latest.tar.gz" \
-              "https://github.com/mcpp-community/mcpp/releases/download/v$latest/mcpp-$latest-openkal-bundle.tar.gz"
-            tar -xzf "$RUNNER_TEMP/mcpp-latest.tar.gz" -C "$RUNNER_TEMP"
-            current="$RUNNER_TEMP/mcpp-$latest-openkal-bundle/bin/mcpp"
-            export MCPP_HOME="$HOME/.mcpp"
-            echo "MCPP_HOME=$MCPP_HOME" >> "$GITHUB_ENV"
+          newer=$(command -v mcpp) older=$(command -v mcpp)
+          if curl -fsSL --retry 5 -o "$RUNNER_TEMP/floor.tar.gz" \
+               "https://github.com/mcpp-community/mcpp/releases/download/v$floor/mcpp-$floor-openkal-bundle.tar.gz"; then
+            tar -xzf "$RUNNER_TEMP/floor.tar.gz" -C "$RUNNER_TEMP"
+            older="$RUNNER_TEMP/mcpp-$floor-openkal-bundle/bin/mcpp"
+          elif [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            echo "::error::mcpp $floor, the platform's floor, is not released"; exit 1
           fi
-          echo "MCPP_NEW=$current" >> "$GITHUB_ENV"
-          "$previous" --version; "$current" --version
-          "$current" self config --mirror GLOBAL > /dev/null
+          export MCPP_HOME="$HOME/.mcpp"
+          { echo "MCPP_HOME=$MCPP_HOME"; echo "MCPP_OLD=$older"; echo "MCPP_NEW=$newer"; } >> "$GITHUB_ENV"
+          "$older" --version; "$newer" --version
       - name: The candidate index (the published one with the group's change)
         run: |
           git clone --quiet --depth 1 https://github.com/mcpplibs/mcpp-index.git "$RUNNER_TEMP/index"
@@ -145,8 +114,9 @@ jobs:
           fi
           python3 "$RUNNER_TEMP/index/tools/ci/prepare_builtin_index.py" --home "$HOME/.mcpp" --source "$RUNNER_TEMP/index"
           # The members under review with this tree, whose tags follow the merge.
-          if [ "$GITHUB_EVENT_NAME" = pull_request ] && curl -fsSL -o "$RUNNER_TEMP/unreleased.py" \
-               "https://raw.githubusercontent.com/openkal-org/openkal/$GITHUB_HEAD_REF/tools/unreleased.py"; then
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git ls-remote --exit-code --heads https://github.com/openkal-org/openkal.git "$GITHUB_HEAD_REF" > /dev/null; then
+            curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/unreleased.py" \
+                 "https://raw.githubusercontent.com/openkal-org/openkal/$GITHUB_HEAD_REF/tools/unreleased.py"
             PATH="$(dirname "$MCPP_NEW"):$PATH" python3 "$RUNNER_TEMP/unreleased.py" "$GITHUB_HEAD_REF"
           fi
       - name: Both mcpp releases resolve and build an image of the group

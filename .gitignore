@@ -4,4 +4,6 @@ mcpp.lock
 checks/*/*.log
 checks/*/*.err
 checks/*/*.json
+# The package checks/library makes there.
+checks/library-user/greeting/
 __pycache__/
