@@ -291,8 +291,11 @@ def symbols(mcpp, platform, target, work, nm):
     named = f'"{platform}"' if "@" in platform and not tree.is_dir() else f'{{ path = "{tree.resolve().as_posix()}" }}'
     project = work / ("released" if named.startswith('"') else "review")
     (project / "src").mkdir(parents=True, exist_ok=True)
+    # The layers from their source: the platform's own form of them is one library built once (libokrt, 0.34), whose
+    # exports its own repository holds against its ledger.
     (project / "mcpp.toml").write_text(
-        f'[package]\nname = "exports"\nversion = "0.1.0"\n\n[target.{target}]\nplatform = {named}\n', encoding="utf-8")
+        f'[package]\nname = "exports"\nversion = "0.1.0"\n\n[target.{target}]\nplatform = {named}\nsysroot = "source"\n',
+        encoding="utf-8")
     (project / "src/main.cpp").write_text(
         'import std;\nint main() { std::vector<std::string> v{"a"}; std::println("{}", v.size()); }\n',
         encoding="utf-8")

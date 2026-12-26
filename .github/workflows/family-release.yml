@@ -143,5 +143,7 @@ jobs:
           patch=${version##*.}
           if [ "$patch" = 0 ]; then echo "a minor version: no previous patch to compare"; exit 0; fi
           previous="openkal-platform@${version%.*}.$((patch - 1))"
-          nm=$(find "$HOME/.mcpp/registry/data/xpkgs" -path '*xim-x-llvm*' -name llvm-nm -type f | head -1)
+          # mcpp keeps the toolchain in its own store, or in that of the machine's xlings.
+          nm=$({ find "$HOME/.mcpp" "$HOME/.xlings" -path '*xim-x-llvm*' -name llvm-nm -type f 2>/dev/null || true; } | head -1)
+          [ -n "$nm" ] || { echo "::error::no llvm-nm of the platform's toolchain is on this machine"; exit 1; }
           python3 tools/family_release.py exports "$previous" "$PLATFORM" --mcpp "$MCPP_NEW" --nm "$nm" | tee -a "$GITHUB_STEP_SUMMARY"
