@@ -22,7 +22,17 @@ Every C++ unit is compiled for what the images of one process agree on: the bina
 (`-fclang-abi-compat=23`), and no assumption that a class has one table of virtual functions
 (`-fno-assume-unique-vtables`).
 
-It is the openkal 0.27.5 family: `KAL_LOCK_ASK` asks who holds bytes of a file without taking them; what one open file holds
+0.34.1 names libokrt 1.0.1, over openkal-musl 0.32.1. A program with another thread alive ends under a runner of before 0.10.0:
+it stood still at its end there, and an image of this platform states that it runs on okrun 0.8.0 and later. A program that
+began from a snapshot, which is every start but the first, ends as any other: the thread-local objects of its first thread are
+destroyed, and what it registered runs before the finalisers. An initialiser that reads a file, asks for the current directory
+or writes to a stream is answered from its own start; from the second start on it was answered with empty tables.
+
+It names openkal-windows 0.24.11 too. A program that one without a console starts has the streams of its starter:
+the launcher of a package of images, started by a service or by a program of a desktop, ended with the right status, and what the
+image wrote was shown nowhere. A package made with 0.34.0 for Windows is packed again.
+
+0.34 is the openkal 0.27.5 family: `KAL_LOCK_ASK` asks who holds bytes of a file without taking them; what one open file holds
 is a set of bytes, of which a later lock replaces a part; and the loader's operations have names of their own (`oki_*`).
 openkal-linux 0.28.11, openkal-macos 0.25.8, openkal-windows 0.24.10 (a volume mounted at a directory is a directory; an
 exhausted stack is reported), openkal-image 0.10.2 (one loader for a process; a confined program has the run-time that lies
