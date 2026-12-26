@@ -79,16 +79,30 @@ def group(also):
     return members
 
 
+def addresses(url):
+    """The address, and for a file of a repository the one GitHub's API has for it: the server of the files alone is
+    at times too busy to answer for minutes."""
+    out = [urllib.request.Request(url, headers={"User-Agent": "openkal-family-release"})]
+    token = os.environ.get("GITHUB_TOKEN")
+    raw = re.fullmatch(r"https://raw\.githubusercontent\.com/([^/]+/[^/]+)/([^/]+)/(.+)", url)
+    if token and raw:
+        repository, ref, path = raw.groups()
+        out.append(urllib.request.Request(f"https://api.github.com/repos/{repository}/contents/{path}?ref={ref}",
+                                          headers={"User-Agent": "openkal-family-release",
+                                                   "Accept": "application/vnd.github.raw+json"}))
+    for request in out:
+        if token and request.full_url.startswith("https://api.github.com/"):
+            request.add_header("Authorization", f"Bearer {token}")
+    return out
+
+
 def fetch(url, binary=True, required=True):
     """What the address answers, or None where there is nothing (404). A failure of the way there is tried again and
     then ends the command: it says nothing of what is there. Where it is not `required`, it is None as well."""
-    request = urllib.request.Request(url, headers={"User-Agent": "openkal-family-release"})
-    token = os.environ.get("GITHUB_TOKEN")
-    if token and url.startswith("https://api.github.com/"):
-        request.add_header("Authorization", f"Bearer {token}")
-    for attempt in range(1, 5):
+    asked = addresses(url)
+    for attempt in range(1, 7):
         try:
-            with urllib.request.urlopen(request, timeout=120) as response:
+            with urllib.request.urlopen(asked[(attempt - 1) % len(asked)], timeout=120) as response:
                 data = response.read()
             return data if binary else data.decode("utf-8")
         except urllib.error.HTTPError as e:
