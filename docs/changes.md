@@ -32,6 +32,11 @@ It names openkal-windows 0.24.11 too. A program that one without a console start
 the launcher of a package of images, started by a service or by a program of a desktop, ended with the right status, and what the
 image wrote was shown nowhere. A package made with 0.34.0 for Windows is packed again.
 
+0.34.2 names openkal-image 0.10.3. An image is named by what is loaded of it: the base it is placed at and its build-id leave
+the symbol table out, which the compilers of two hosts write differently, so that one program built on an x86-64 host and on an
+AArch64 host is one image. `openkal-interface` makes the interface of a library that has functions and no class, which was
+published without one. An image that is built again has another base than with 0.34.1; images that are published run as before.
+
 0.34 is the openkal 0.27.5 family: `KAL_LOCK_ASK` asks who holds bytes of a file without taking them; what one open file holds
 is a set of bytes, of which a later lock replaces a part; and the loader's operations have names of their own (`oki_*`).
 openkal-linux 0.28.11, openkal-macos 0.25.8, openkal-windows 0.24.10 (a volume mounted at a directory is a directory; an
