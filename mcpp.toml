@@ -12,7 +12,7 @@
 [package]
 namespace   = "mcpplibs"
 name        = "openkal-platform"
-version     = "0.34.1"
+version     = "0.34.2"
 description = "The platform of ok images (<arch>-openkal): their toolchain, C library and C++ run-time, tools, compile and link conventions, seal, runner and carrier, as one versioned statement mcpp reads."
 license     = "Apache-2.0"
 authors     = ["mcpplibs"]
@@ -88,7 +88,7 @@ runner    = { cmd = ["okrun", "{}"], argv0 = ["--argv0={}"], package = "xim:okru
 # the program's main thread, which openkal-run then gives a thread's stack on Windows. The runner a package
 # holds, which is such a program, had 1 MiB there, and an image that needed more ended without a word (measured:
 # mcpp in its own package, while it built a host tool).
-carrier   = { package = { name = "openkal-run", version = "0.10.2", features = ["program"] }, section = ".oke", main = "carrier/main.cpp" }
+carrier   = { package = { name = "openkal-run", version = "0.10.3", features = ["program"] }, section = ".oke", main = "carrier/main.cpp" }
 # The `okb` package format (`mcpp pack --pkg-format okb`): the images of every
 # architecture as one file okrun runs (openkal-image docs/okb.md).
 plugin    = "build.mcpp"
@@ -110,10 +110,10 @@ c-abi            = { name = "openkal-musl", version = "0.32.1", default-features
 # order of a start's first executions, which a producer lays its code out by
 # and writes as the touch note). `openkal-interface` (0.34.0) is what `interface' above runs.
 [platform.tools]
-okld   = "openkal-tools@0.10.2"
-okrun  = "openkal-tools@0.10.2"
-okprof = "openkal-tools@0.10.2"
-openkal-interface = "openkal-interface@0.10.2"
+okld   = "openkal-tools@0.10.3"
+okrun  = "openkal-tools@0.10.3"
+okprof = "openkal-tools@0.10.3"
+openkal-interface = "openkal-interface@0.10.3"
 # The seal of the DOS row (0.28.0): the stub of openkal-dos before an executable.
 okdos  = "openkal-dos-tools@0.3.0"
 
@@ -621,18 +621,18 @@ openkal-svr4         = "0.4.0"
 openkal-opensbi      = "0.11.0"
 openkal-musl         = "0.32.1"
 openkal-llvm-runtime = "0.23.0"
-openkal-ld           = "0.10.2"
-openkal-run          = "0.10.2"
-openkal-tools        = "0.10.2"
-openkal-interface    = "0.10.2"
-openkal-plugin       = "0.10.2"
+openkal-ld           = "0.10.3"
+openkal-run          = "0.10.3"
+openkal-tools        = "0.10.3"
+openkal-interface    = "0.10.3"
+openkal-plugin       = "0.10.3"
 
 # The plugin's tool, `okld bundle`, which writes the okb, and its library, the
 # provider of a package format (mcpp.plugins.platform). mcpp.plugins 0.29.0
 # builds on mcpplibs.os 0.4.14, over openkal 0.27: the plugin and the group
 # share one openkal in a build.
 [build-dependencies]
-openkal-tools = { version = "0.10.2", tools = ["okld"] }
+openkal-tools = { version = "0.10.3", tools = ["okld"] }
 
 [build-dependencies.mcpp]
 plugins = { version = "0.29.0", features = ["plugins-platform"], host-module = true }
