@@ -40,6 +40,10 @@ published without one. An image that is built again has another base than with 0
 0.34.3 names openkal-llvm-runtime 0.23.1. A name put together from its elements keeps its volume: `C:/a` was `/a`, a name on
 the drive of the working directory, for a program that joins `fs::path("C:")` and `/`.
 
+0.34.4 names libokrt 1.0.2, over openkal-llvm-runtime 0.23.1. The standard library of an image is compiled from the headers
+of libokrt, so the names of 0.34.3 reached only a project with `sysroot = "source"` and the hosted rows: an image built with
+the library still took `C:/a` apart and put it together as `/a`. It keeps the drive now.
+
 0.34 is the openkal 0.27.5 family: `KAL_LOCK_ASK` asks who holds bytes of a file without taking them; what one open file holds
 is a set of bytes, of which a later lock replaces a part; and the loader's operations have names of their own (`oki_*`).
 openkal-linux 0.28.11, openkal-macos 0.25.8, openkal-windows 0.24.10 (a volume mounted at a directory is a directory; an
