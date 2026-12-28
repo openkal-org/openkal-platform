@@ -44,7 +44,7 @@ the drive of the working directory, for a program that joins `fs::path("C:")` an
 of libokrt, so the names of 0.34.3 reached only a project with `sysroot = "source"` and the hosted rows: an image built with
 the library still took `C:/a` apart and put it together as `/a`. It keeps the drive now.
 
-0.34.5 is the openkal 0.27.6 family: openkal-linux 0.28.12, openkal-macos 0.25.9, openkal-windows 0.24.12 and openkal-image
+0.34.5 is the openkal 0.27.6 family: openkal-linux 0.28.13, openkal-macos 0.25.9, openkal-windows 0.24.12 and openkal-image
 0.10.4. The names of a directory can be committed, so that a file that was written beside another and renamed over it is there
 after a loss of power (`kal_fs_flush_dir`); a node is made writable or not by its name, a directory is watched, and a
 connection has a bound of time. The package of a program holds a runner that has these operations. An image that uses one
