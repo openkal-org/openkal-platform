@@ -30,7 +30,7 @@ A project selects another version for its images, or has the standard library bu
 
 ```toml
 [target.'cfg(os = "openkal")']
-platform = "openkal-platform@0.34.4"
+platform = "openkal-platform@0.34.5"
 sysroot  = "source"
 ```
 

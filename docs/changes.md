@@ -44,8 +44,16 @@ the drive of the working directory, for a program that joins `fs::path("C:")` an
 of libokrt, so the names of 0.34.3 reached only a project with `sysroot = "source"` and the hosted rows: an image built with
 the library still took `C:/a` apart and put it together as `/a`. It keeps the drive now.
 
-0.34 is the openkal 0.27.5 family: `KAL_LOCK_ASK` asks who holds bytes of a file without taking them; what one open file holds
-is a set of bytes, of which a later lock replaces a part; and the loader's operations have names of their own (`oki_*`).
+0.34.5 is the openkal 0.27.6 family: openkal-linux 0.28.12, openkal-macos 0.25.9, openkal-windows 0.24.12 and openkal-image
+0.10.4. The names of a directory can be committed, so that a file that was written beside another and renamed over it is there
+after a loss of power (`kal_fs_flush_dir`); a node is made writable or not by its name, a directory is watched, and a
+connection has a bound of time. The package of a program holds a runner that has these operations. An image that uses one
+runs on an earlier okrun as well, and is told there that it is not supported. libokrt, openkal-musl and
+openkal-llvm-runtime stay as in 0.34.4, and so does what an image links.
+
+Up to 0.34.4 it is the openkal 0.27.5 family: `KAL_LOCK_ASK` asks who holds bytes of a file without taking them; what one open
+file holds is a set of bytes, of which a later lock replaces a part; and the loader's operations have names of their own
+(`oki_*`).
 openkal-linux 0.28.11, openkal-macos 0.25.8, openkal-windows 0.24.10 (a volume mounted at a directory is a directory; an
 exhausted stack is reported), openkal-image 0.10.2 (one loader for a process; a confined program has the run-time that lies
 behind a link beside its image), openkal-musl 0.32.0 (`fcntl` with `F_GETLK` and `F_OFD_GETLK`, a volume's root in a name) and
