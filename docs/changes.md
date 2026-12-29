@@ -44,6 +44,10 @@ the drive of the working directory, for a program that joins `fs::path("C:")` an
 of libokrt, so the names of 0.34.3 reached only a project with `sysroot = "source"` and the hosted rows: an image built with
 the library still took `C:/a` apart and put it together as `/a`. It keeps the drive now.
 
+0.34.7 names openkal 0.27.7, openkal-linux 0.28.14 and openkal-image 0.10.7. An image may give a program a root of its own
+without asking for a boundary (`KAL_PROCESS_PROP_GRANT_ROOT`). The runner of a release does so also where Linux gives no
+namespace, as on Android: it maps the program itself, and claims no boundary there. What an image links stays as in 0.34.5.
+
 0.34.6 names openkal-image 0.10.5. A bundle (`.okb`) whose image's data crosses a multiple of 64 KiB ended with an access
 violation where its runner could keep no prepared data: without a home, or with a cache that cannot be written. The runner in
 a program's package starts it, and a bundle this platform makes is started by the earlier runners as well. What an image links
