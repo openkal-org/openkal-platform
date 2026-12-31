@@ -44,6 +44,12 @@ the drive of the working directory, for a program that joins `fs::path("C:")` an
 of libokrt, so the names of 0.34.3 reached only a project with `sysroot = "source"` and the hosted rows: an image built with
 the library still took `C:/a` apart and put it together as `/a`. It keeps the drive now.
 
+0.34.8 is the openkal 0.27.8 family: openkal-linux 0.28.15, openkal-macos 0.25.10, openkal-windows 0.24.14 and openkal-image
+0.10.8, and libokrt 1.0.3 over openkal-musl 0.32.3. A program is held to its files, its programs and its network on macOS and Windows,
+and on Linux 6.2 and later where it gets no namespace. An okb may hold several programs, each started by its name. An image knows
+every directory it is given: the C library it carried knew 64, of names of at most 255 bytes. On Windows an image knows the
+time zone.
+
 0.34.7 names openkal 0.27.7, openkal-linux 0.28.14, openkal-windows 0.24.13 and openkal-image 0.10.7. An image may give
 a program a root of its own without asking for a boundary (`KAL_PROCESS_PROP_GRANT_ROOT`). The runner of a release does
 so also where Linux gives no namespace, as on Android: it maps the program itself, and claims no boundary there. On
