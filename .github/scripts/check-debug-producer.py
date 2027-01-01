@@ -47,9 +47,11 @@ def main() -> None:
     triple = args.arch + "-openkal"
     manifest = tomllib.loads((root / "mcpp.toml").read_text(encoding="utf-8"))
     assert manifest["platform"]["link"]["seal"] == [
+        ["{tool:llvm-objcopy}", "--remove-section=.rela.*", "--remove-section=!.rela.debug_*",
+         "--remove-section=!.rela.dyn", "--remove-section=!.rela.plt", "{}"],
         ["okld", "note", "{}"], ["okld", "place", "{}"],
         ["okld", "check", "{}", "--with", "{needed}"],
-    ], "the build-program bootstrap retains its declarative seal"
+    ], "the data states the whole seal, as the plugin does to an mcpp that runs it at a build"
 
     def command(label: str, words: list[str]) -> dict:
         result = subprocess.run([args.mcpp, *words], cwd=fixture, text=True, encoding="utf-8",
