@@ -44,6 +44,12 @@ the drive of the working directory, for a program that joins `fs::path("C:")` an
 of libokrt, so the names of 0.34.3 reached only a project with `sysroot = "source"` and the hosted rows: an image built with
 the library still took `C:/a` apart and put it together as `/a`. It keeps the drive now.
 
+0.34.9 is the openkal 0.27.9 family: openkal-linux 0.28.16, openkal-macos 0.25.11, openkal-windows 0.24.15 and openkal-image
+0.10.9, and libokrt 1.0.4 over openkal-musl 0.32.4. Of several contexts that wait for one thing, each with a bound returns by it. On
+macOS a connection that is sent to another program and closed at once arrives whole. In an image a program survives a request to end
+where it has a handler for it, `SIGCHLD` and `alarm` do what programs count on, a file's mode is the conventional one, and the first
+memory an image reserves is a sixteenth of the machine's where that is 4 GiB or less.
+
 0.34.8 is the openkal 0.27.8 family: openkal-linux 0.28.15, openkal-macos 0.25.10, openkal-windows 0.24.14 and openkal-image
 0.10.8, and libokrt 1.0.3 over openkal-musl 0.32.3. A program is held to its files, its programs and its network on macOS and Windows,
 and on Linux 6.2 and later where it gets no namespace. An okb may hold several programs, each started by its name. An image knows
