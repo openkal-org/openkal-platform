@@ -44,6 +44,16 @@ the drive of the working directory, for a program that joins `fs::path("C:")` an
 of libokrt, so the names of 0.34.3 reached only a project with `sysroot = "source"` and the hosted rows: an image built with
 the library still took `C:/a` apart and put it together as `/a`. It keeps the drive now.
 
+0.34.11 is the openkal 0.27.12 family: openkal-linux 0.28.20, openkal-macos 0.25.13, openkal-windows 0.24.16 and openkal-image 0.10.13, and
+libokrt 1.0.6 over openkal-musl 0.32.6 and openkal-llvm-runtime 0.23.2. A handler of Ctrl-C, of a request to end and of an alarm runs in a program that
+computes and makes no call, as on a system with signals. On macOS a program that made copies in two contexts at once hears requests to end
+again.
+
+An image on x86-64 is compiled without a red zone: Windows writes beneath the stack pointer as it interrupts a program, and what a function
+kept there was lost. An image of an earlier platform is never interrupted so, and runs as it did.
+
+`mcpp test` has `okrun` say what each task of a test waits in when the test is ended for its time (`test_env`, from mcpp 2027.1.2.1 on).
+
 0.34.10 is the openkal 0.27.10 family: openkal-linux 0.28.19, openkal-macos 0.25.12 and openkal-image 0.10.11, and libokrt 1.0.5 over
 openkal-musl 0.32.5. A request to end reaches a copy of a program, so that `kill` of a background job of a shell that is an image ends
 it. A program of Rust's reaches its `main` again, which it did not with libokrt 1.0.4. `okrun` says what each task of a program waits

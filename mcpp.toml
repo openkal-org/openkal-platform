@@ -12,7 +12,7 @@
 [package]
 namespace   = "mcpplibs"
 name        = "openkal-platform"
-version     = "0.34.10"
+version     = "0.34.11"
 description = "The platform of ok images (<arch>-openkal): their toolchain, C library and C++ run-time, tools, compile and link conventions, seal, runner and carrier, as one versioned statement mcpp reads."
 license     = "Apache-2.0"
 authors     = ["mcpplibs"]
@@ -48,7 +48,7 @@ toolchain = "llvm@23.1.3"
 # (libokrt.okso), so that objects and exceptions pass between them; `cxx_runtime' says otherwise for one
 # target. With `sysroot = "source"' in a project, and where a package of its graph supplies one of the layers,
 # the layers are built instead.
-sysroot   = "xim:libokrt-dev@1.0.5"
+sysroot   = "xim:libokrt-dev@1.0.6"
 # What `mcpp pack' runs to make the interface by which a program of Linux, macOS or Windows uses a library
 # published as an image: the library's own headers or modules, changed where the boundary needs it
 # (openkal-image docs/interface.md). It is built when a package asks for it.
@@ -82,13 +82,15 @@ interface = ["openkal-interface", "{request}"]
 # earliest release of it an image runs on (its line `okrun >=<version>'), by which
 # `mcpp pack' writes the runner a package needs into its description and its index entry
 # (mcpp 2026.12.23.1; an earlier mcpp names the keys and ignores them).
-runner    = { cmd = ["okrun", "{}"], argv0 = ["--argv0={}"], package = "xim:okrun", floor = ["okld", "inspect", "{}"], host = "same-arch", hosts = ["linux-x86_64", "linux-aarch64", "linux-i686", "macos-aarch64", "macos-x86_64", "windows-x86_64", "windows-aarch64", "freebsd-x86_64", "freebsd-aarch64", "uefi-x86_64", "dos-i686"], built-as = { "freebsd-x86_64" = "x86_64-freebsd-musl", "freebsd-aarch64" = "aarch64-freebsd-musl", "linux-i686" = "i686-linux-musl", "windows-aarch64" = "aarch64-windows-gnu" } }
+# A test that does not end is named with what each of its tasks waits in: okrun says that where the environment has `OKRUN_WAITS' (0.34.11;
+# mcpp 2027.1.2.1 reads `test_env', an earlier mcpp passes over it).
+runner    = { cmd = ["okrun", "{}"], argv0 = ["--argv0={}"], test_env = { OKRUN_WAITS = "1" }, package = "xim:okrun", floor = ["okld", "inspect", "{}"], host = "same-arch", hosts = ["linux-x86_64", "linux-aarch64", "linux-i686", "macos-aarch64", "macos-x86_64", "windows-x86_64", "windows-aarch64", "freebsd-x86_64", "freebsd-aarch64", "uefi-x86_64", "dos-i686"], built-as = { "freebsd-x86_64" = "x86_64-freebsd-musl", "freebsd-aarch64" = "aarch64-freebsd-musl", "linux-i686" = "i686-linux-musl", "windows-aarch64" = "aarch64-windows-gnu" } }
 # `mcpp pack --mode self-contained`: a program of the packing machine that
 # carries the image in a section and runs it through libokrun (M3). `program' (0.34.0): the image is entered on
 # the program's main thread, which openkal-run then gives a thread's stack on Windows. The runner a package
 # holds, which is such a program, had 1 MiB there, and an image that needed more ended without a word (measured:
 # mcpp in its own package, while it built a host tool).
-carrier   = { package = { name = "openkal-run", version = "0.10.11", features = ["program"] }, section = ".oke", main = "carrier/main.cpp" }
+carrier   = { package = { name = "openkal-run", version = "0.10.13", features = ["program"] }, section = ".oke", main = "carrier/main.cpp" }
 # The `okb` package format (`mcpp pack --pkg-format okb`): the images of every
 # architecture as one file okrun runs (openkal-image docs/okb.md).
 plugin    = "build.mcpp"
@@ -105,8 +107,8 @@ debuggee = ["okrun", "--debugger", "{}"]
 # that are compiled with the project where it does not take that. A package of the graph that provides a layer
 # takes its place (`provides`), and `false` leaves it out.
 [platform.layers]
-compiler-runtime = "openkal-llvm-runtime@0.23.1"
-"c++-abi"        = "openkal-llvm-runtime@0.23.1"
+compiler-runtime = "openkal-llvm-runtime@0.23.2"
+"c++-abi"        = "openkal-llvm-runtime@0.23.2"
 c-abi            = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mimalloc"] }
 
 # Built for the building machine: `okld` writes and checks the notes, `okrun`
@@ -115,10 +117,10 @@ c-abi            = { name = "openkal-musl", version = "0.32.1", default-features
 # and writes as the touch note). `openkal-interface` (0.34.0) is what `interface' above runs.
 [platform.tools]
 # `published': the same program as an image of its own, for a machine on which none can be built or started for itself.
-okld   = { name = "openkal-tools", version = "0.10.11", published = "xim:okld@0.10.10" }
-okrun  = "openkal-tools@0.10.11"
-okprof = { name = "openkal-tools", version = "0.10.11", published = "xim:okprof@0.10.10" }
-openkal-interface = "openkal-interface@0.10.11"
+okld   = { name = "openkal-tools", version = "0.10.13", published = "xim:okld@0.10.13" }
+okrun  = "openkal-tools@0.10.13"
+okprof = { name = "openkal-tools", version = "0.10.13", published = "xim:okprof@0.10.13" }
+openkal-interface = "openkal-interface@0.10.13"
 # The seal of the DOS row (0.28.0): the stub of openkal-dos before an executable.
 okdos  = "openkal-dos-tools@0.3.0"
 
@@ -178,9 +180,12 @@ asmflags = ["-fPIC", "-femulated-tls", "-fvisibility=hidden", "-fasynchronous-un
 # x86-64: an indirect branch lands on `endbr64` and a return is checked against
 # a shadow stack, where the system enforces either (-fcf-protection=full); the
 # instructions are no-ops where it does not.
+#
+# Nothing of an image lies beneath the stack pointer (-mno-red-zone, 0.34.11): a program is interrupted where it computes
+# (openkal 0.27.12, clause 7.32), and Windows writes there as it does so (openkal-image docs/design.md).
 [platform.build.'cfg(arch = "x86_64")']
-cflags   = ["-fcf-protection=full"]
-cxxflags = ["-fcf-protection=full"]
+cflags   = ["-fcf-protection=full", "-mno-red-zone"]
+cxxflags = ["-fcf-protection=full", "-mno-red-zone"]
 asmflags = ["-fcf-protection=full"]
 
 # AArch64: two systems reserve the platform register, and the outlined atomic
@@ -266,8 +271,8 @@ targets   = ["x86_64-linux-gnu", "aarch64-linux-gnu", "x86_64-linux-musl", "aarc
 toolchain = "llvm@23.1.3"
 
 [platform.hosted.layers]
-compiler-runtime = "openkal-llvm-runtime@0.23.1"
-"c++-abi"        = "openkal-llvm-runtime@0.23.1"
+compiler-runtime = "openkal-llvm-runtime@0.23.2"
+"c++-abi"        = "openkal-llvm-runtime@0.23.2"
 c-abi            = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mimalloc"] }
 
 # THE HOSTED ROWS' RUNNERS ON ANOTHER SYSTEM (0.29.0; mcpp 2026.11.16.1 reads a
@@ -286,7 +291,7 @@ serves    = ["x86_64-freebsd-musl"]
 hosted    = true
 base      = "none"
 toolchain = "llvm@23.1.3"
-layers    = { compiler-runtime = "openkal-llvm-runtime@0.23.1", "c++-abi" = "openkal-llvm-runtime@0.23.1", c-abi = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mimalloc"] } }
+layers    = { compiler-runtime = "openkal-llvm-runtime@0.23.2", "c++-abi" = "openkal-llvm-runtime@0.23.2", c-abi = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mimalloc"] } }
 runner    = { cmd = ["dirun", "--profile", "{pkg:freebsd-disk-image}/dirun.toml", "--emulator", "{pkg:qemu-x86}/bin/qemu-system-x86_64", "--", "{}"], host = "any", hosts = ["linux-x86_64"], requires = ["xim:dirun@0.6.0", "xim:freebsd-disk-image@14.5-1", "xim:qemu-x86@9.2.4-1"], enabled = false }
 
 [[platform.provider]]
@@ -295,7 +300,7 @@ serves    = ["aarch64-freebsd-musl"]
 hosted    = true
 base      = "none"
 toolchain = "llvm@23.1.3"
-layers    = { compiler-runtime = "openkal-llvm-runtime@0.23.1", "c++-abi" = "openkal-llvm-runtime@0.23.1", c-abi = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mimalloc"] } }
+layers    = { compiler-runtime = "openkal-llvm-runtime@0.23.2", "c++-abi" = "openkal-llvm-runtime@0.23.2", c-abi = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mimalloc"] } }
 runner    = { cmd = ["dirun", "--profile", "{pkg:aarch64-freebsd-disk-image}/dirun.toml", "--var", "firmware={pkg:ovmf}/share/edk2/edk2-aarch64-code.fd", "--emulator", "{pkg:qemu-system}/bin/qemu-system-aarch64", "--", "{}"], host = "any", hosts = ["linux-x86_64"], requires = ["xim:dirun@0.6.0", "xim:aarch64-freebsd-disk-image@14.5-1", "xim:ovmf@9.2.4-4", "xim:qemu-system@9.2.4"], enabled = false }
 
 [[platform.provider]]
@@ -304,7 +309,7 @@ serves    = ["x86_64-windows-musl"]
 hosted    = true
 base      = "none"
 toolchain = "llvm@23.1.3"
-layers    = { compiler-runtime = "openkal-llvm-runtime@0.23.1", "c++-abi" = "openkal-llvm-runtime@0.23.1", c-abi = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mimalloc"] } }
+layers    = { compiler-runtime = "openkal-llvm-runtime@0.23.2", "c++-abi" = "openkal-llvm-runtime@0.23.2", c-abi = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mimalloc"] } }
 runner    = { cmd = ["wine", "{}"], host = "same-arch", hosts = ["linux-x86_64"], requires = ["xim:wine@11.0"], enabled = false }
 
 # A riscv64 Linux program runs on an x86_64 Linux machine under qemu's user-mode
@@ -317,7 +322,7 @@ serves    = ["riscv64-linux-musl"]
 hosted    = true
 base      = "none"
 toolchain = "llvm@23.1.3"
-layers    = { compiler-runtime = "openkal-llvm-runtime@0.23.1", "c++-abi" = "openkal-llvm-runtime@0.23.1", c-abi = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mimalloc"] } }
+layers    = { compiler-runtime = "openkal-llvm-runtime@0.23.2", "c++-abi" = "openkal-llvm-runtime@0.23.2", c-abi = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mimalloc"] } }
 runner    = { cmd = ["qemu-riscv64-static", "{}"], host = "any", hosts = ["linux-x86_64"], requires = ["xim:qemu-user-riscv64@7.2.0"] }
 
 # The runners require dirun 0.5.0 and ovmf 9.2.4-3 (0.29.0): ovmf's profile states the UEFI
@@ -352,7 +357,7 @@ serves = ["x86_64-uefi"]
 base   = "none"
 hosted = true
 
-layers = { compiler-runtime = "openkal-llvm-runtime@0.23.1", "c++-abi" = "openkal-llvm-runtime@0.23.1", c-abi = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mimalloc"] } }
+layers = { compiler-runtime = "openkal-llvm-runtime@0.23.2", "c++-abi" = "openkal-llvm-runtime@0.23.2", c-abi = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mimalloc"] } }
 link   = { driver = "lld", start = "efi_main", flags = ["--subsystem", "efi_application", "--gc-sections"], exe = "{name}.efi", inputs = [{ file = "board/qemu-exit.S" }], seal = [] }
 runner = { cmd = ["dirun", "--payload", "{}", "--profile", "{pkg:ovmf}/dirun.toml", "--emulator", "{pkg:qemu-x86}/bin/qemu-system-x86_64", "--memory", "2048", "--"], hosts = ["linux-x86_64", "linux-aarch64", "macos-aarch64", "windows-x86_64"], requires = ["xim:dirun@0.6.0", "xim:qemu-x86@9.2.4-1", "xim:ovmf@9.2.4-4"], enabled = false }
 
@@ -391,7 +396,7 @@ serves = ["i686-dos-musl"]
 base   = "none"
 hosted = true
 
-layers = { compiler-runtime = "openkal-llvm-runtime@0.23.1", "c++-abi" = "openkal-llvm-runtime@0.23.1", c-abi = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mallocng"] } }
+layers = { compiler-runtime = "openkal-llvm-runtime@0.23.2", "c++-abi" = "openkal-llvm-runtime@0.23.2", c-abi = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mallocng"] } }
 link   = { driver = "lld", start = "okdos_entry", flags = ["-static", "--image-base=0x1000", "-z", "norelro", "-z", "stack-size=1048576", "--gc-sections", "--eh-frame-hdr"], seal = [["okdos", "seal", "{}"]] }
 runner = { cmd = ["dirun", "--payload", "{}", "--profile", "{pkg:dosbox-staging}/dirun.toml", "--"], hosts = ["linux-x86_64", "macos-aarch64", "windows-x86_64"], requires = ["xim:dirun@0.6.0", "xim:dosbox-staging@0.83.0-2"], enabled = false }
 
@@ -429,7 +434,7 @@ serves = ["riscv64-none-musl"]
 base   = "none"
 hosted = true
 
-layers = { "kernel-abi" = { name = "openkal-opensbi", version = "0.11.0", features = ["standalone"] }, compiler-runtime = "openkal-llvm-runtime@0.23.1", "c++-abi" = "openkal-llvm-runtime@0.23.1", c-abi = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mallocng"] } }
+layers = { "kernel-abi" = { name = "openkal-opensbi", version = "0.11.0", features = ["standalone"] }, compiler-runtime = "openkal-llvm-runtime@0.23.2", "c++-abi" = "openkal-llvm-runtime@0.23.2", c-abi = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mallocng"] } }
 runner = { cmd = ["{pkg:qemu-riscv}/bin/qemu-system-riscv64", "-machine", "virt", "-nographic", "-no-reboot", "-bios", "default", "-kernel", "{}"], hosts = ["linux-x86_64", "linux-aarch64", "macos-aarch64", "windows-x86_64"], requires = ["xim:qemu-riscv@9.2.4-1"], enabled = false }
 
 # UNIX SYSTEM V RELEASE 4 AND ITS DESCENDANTS ON i386 (0.30.0): programs of the
@@ -486,7 +491,7 @@ serves = ["i686-svr4-musl"]
 base   = "none"
 hosted = true
 
-layers = { "kernel-abi" = { name = "openkal-svr4", version = "0.4.0", features = ["standalone"] }, compiler-runtime = "openkal-llvm-runtime@0.23.1", "c++-abi" = "openkal-llvm-runtime@0.23.1", c-abi = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mallocng"] } }
+layers = { "kernel-abi" = { name = "openkal-svr4", version = "0.4.0", features = ["standalone"] }, compiler-runtime = "openkal-llvm-runtime@0.23.2", "c++-abi" = "openkal-llvm-runtime@0.23.2", c-abi = { name = "openkal-musl", version = "0.32.1", default-features = false, features = ["posix", "malloc-mallocng"] } }
 link   = { driver = "lld", script = "link/svr4.ld", flags = ["-static", "-z", "norelro", "--gc-sections", "--eh-frame-hdr"] }
 runner = { cmd = ["unshare", "-Ur", "{pkg:ibcs-us}/bin/ibcs-us", "{}"], hosts = ["linux-x86_64"], requires = ["xim:ibcs-us@4.3-2"], enabled = false }
 
@@ -613,30 +618,30 @@ runner = { cmd = ["unshare", "-Ur", "{pkg:ibcs-us}/bin/ibcs-us", "{}"], hosts = 
 # together through one index change (tools/family_release.py,
 # .github/workflows/family-release.yml).
 [platform.versions]
-openkal              = "0.27.10"
-openkal-linux        = "0.28.19"
-openkal-macos        = "0.25.12"
-openkal-windows      = "0.24.15"
+openkal              = "0.27.12"
+openkal-linux        = "0.28.20"
+openkal-macos        = "0.25.13"
+openkal-windows      = "0.24.16"
 openkal-freebsd      = "0.3.1"
 openkal-uefi         = "0.14.0"
 openkal-dos          = "0.4.0"
 openkal-dos-tools    = "0.3.0"
 openkal-svr4         = "0.4.0"
 openkal-opensbi      = "0.11.0"
-openkal-musl         = "0.32.5"
-openkal-llvm-runtime = "0.23.1"
-openkal-ld           = "0.10.11"
-openkal-run          = "0.10.11"
-openkal-tools        = "0.10.11"
-openkal-interface    = "0.10.11"
-openkal-plugin       = "0.10.11"
+openkal-musl         = "0.32.6"
+openkal-llvm-runtime = "0.23.2"
+openkal-ld           = "0.10.13"
+openkal-run          = "0.10.13"
+openkal-tools        = "0.10.13"
+openkal-interface    = "0.10.13"
+openkal-plugin       = "0.10.13"
 
 # The plugin's tool, `okld bundle`, which writes the okb, and its library, the
 # provider of a package format (mcpp.plugins.platform). mcpp.plugins 0.29.0
 # builds on mcpplibs.os 0.4.14, over openkal 0.27: the plugin and the group
 # share one openkal in a build.
 [build-dependencies]
-openkal-tools = { version = "0.10.11", tools = ["okld"] }
+openkal-tools = { version = "0.10.13", tools = ["okld"] }
 
 [build-dependencies.mcpp]
 plugins = { version = "0.29.0", features = ["plugins-platform"], host-module = true }
