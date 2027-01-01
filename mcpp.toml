@@ -92,6 +92,10 @@ carrier   = { package = { name = "openkal-run", version = "0.10.11", features = 
 # The `okb` package format (`mcpp pack --pkg-format okb`): the images of every
 # architecture as one file okrun runs (openkal-image docs/okb.md).
 plugin    = "build.mcpp"
+# The plugin has nothing to add where a program is built: what it says of the seal stands in `[platform.link]' (0.34.10). An mcpp that
+# reads this runs it to pack alone, so that a system on which no program can be built for the machine itself builds and runs images; an
+# earlier one runs it as before, and has the same seal from it.
+plugin_phases = ["pack"]
 
 # A program launched under a host debugger, distinct from a board debug server.
 [platform.runners]
@@ -110,9 +114,10 @@ c-abi            = { name = "openkal-musl", version = "0.32.1", default-features
 # order of a start's first executions, which a producer lays its code out by
 # and writes as the touch note). `openkal-interface` (0.34.0) is what `interface' above runs.
 [platform.tools]
-okld   = "openkal-tools@0.10.11"
+# `published': the same program as an image of its own, for a machine on which none can be built or started for itself.
+okld   = { name = "openkal-tools", version = "0.10.11", published = "xim:okld@0.10.10" }
 okrun  = "openkal-tools@0.10.11"
-okprof = "openkal-tools@0.10.11"
+okprof = { name = "openkal-tools", version = "0.10.11", published = "xim:okprof@0.10.10" }
 openkal-interface = "openkal-interface@0.10.11"
 # The seal of the DOS row (0.28.0): the stub of openkal-dos before an executable.
 okdos  = "openkal-dos-tools@0.3.0"
@@ -238,10 +243,9 @@ flags  = ["-shared", "-z", "max-page-size=65536", "-z", "pack-relative-relocs", 
 inputs = [{ from = ["okld", "note-source"], as = "ok-notes.S" }]
 exe    = "{name}.oke"
 shared = "lib{name}.okso"
-# The declarative seal is also available while preparing the platform's
-# build program. Its program statement replaces this sequence with the selected
-# toolchain's objcopy followed by the same note/place/check operations.
-seal   = [["okld", "note", "{}"], ["okld", "place", "{}"], ["okld", "check", "{}", "--with", "{needed}"]]
+# The static link's relocations go first: what is appended after them must not pass through objcopy. The plugin states the same
+# sequence to an mcpp that runs it at a build (`plugin_phases' above), and its statement replaces this one; the two are changed together.
+seal   = [["{tool:llvm-objcopy}", "--remove-section=.rela.*", "--remove-section=!.rela.debug_*", "--remove-section=!.rela.dyn", "--remove-section=!.rela.plt", "{}"], ["okld", "note", "{}"], ["okld", "place", "{}"], ["okld", "check", "{}", "--with", "{needed}"]]
 
 # A host triple selecting this platform (`x86_64-linux-gnu`, `aarch64-macos`,
 # `x86_64-windows-gnu`) takes the same C library and C++ run-time over the
