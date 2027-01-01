@@ -44,6 +44,15 @@ the drive of the working directory, for a program that joins `fs::path("C:")` an
 of libokrt, so the names of 0.34.3 reached only a project with `sysroot = "source"` and the hosted rows: an image built with
 the library still took `C:/a` apart and put it together as `/a`. It keeps the drive now.
 
+0.34.10 is the openkal 0.27.10 family: openkal-linux 0.28.19, openkal-macos 0.25.12 and openkal-image 0.10.11, and libokrt 1.0.5 over
+openkal-musl 0.32.5. A request to end reaches a copy of a program, so that `kill` of a background job of a shell that is an image ends
+it. A program of Rust's reaches its `main` again, which it did not with libokrt 1.0.4. `okrun` says what each task of a program waits
+in only where the environment has `OKRUN_WAITS=1`.
+
+The seal of an image stands whole in the platform's data, `okld` and `okprof` are named as images of their own beside the programs that
+are built (`published`), and the plugin is run to pack alone (`plugin_phases`): an mcpp that reads these builds and runs a program on a
+system where nothing can be built for the machine itself, as in a page. An earlier mcpp passes over them and makes the same bytes.
+
 0.34.9 is the openkal 0.27.9 family: openkal-linux 0.28.16, openkal-macos 0.25.11, openkal-windows 0.24.15 and openkal-image
 0.10.9, and libokrt 1.0.4 over openkal-musl 0.32.4. Of several contexts that wait for one thing, each with a bound returns by it. On
 macOS a connection that is sent to another program and closed at once arrives whole. In an image a program survives a request to end
