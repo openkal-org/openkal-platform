@@ -44,10 +44,13 @@ the drive of the working directory, for a program that joins `fs::path("C:")` an
 of libokrt, so the names of 0.34.3 reached only a project with `sysroot = "source"` and the hosted rows: an image built with
 the library still took `C:/a` apart and put it together as `/a`. It keeps the drive now.
 
-0.34.11 is the openkal 0.27.12 family: openkal-linux 0.28.20, openkal-macos 0.25.13, openkal-windows 0.24.16 and openkal-image 0.10.13, and
-libokrt 1.0.6 over openkal-musl 0.32.6 and openkal-llvm-runtime 0.23.2. A handler of Ctrl-C, of a request to end and of an alarm runs in a program that
+0.34.11 is the openkal 0.27.13 family: openkal-linux 0.28.21, openkal-macos 0.25.14, openkal-windows 0.24.17 and openkal-image 0.10.14, and
+libokrt 1.0.7 over openkal-musl 0.32.7 and openkal-llvm-runtime 0.23.2. A handler of Ctrl-C, of a request to end and of an alarm runs in a program that
 computes and makes no call, as on a system with signals. On macOS a program that made copies in two contexts at once hears requests to end
 again.
+
+A program on 64-bit ARM is told which instructions it may use (`getauxval`, `AT_HWCAP`), on every system: a library that chooses by them took the
+slowest way. What ended a program that did not return is kept for whoever started it where the environment names a directory (`KAL_REPORTS`).
 
 An image on x86-64 is compiled without a red zone: Windows writes beneath the stack pointer as it interrupts a program, and what a function
 kept there was lost. An image of an earlier platform is never interrupted so, and runs as it did.
