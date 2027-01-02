@@ -90,7 +90,7 @@ runner    = { cmd = ["okrun", "{}"], argv0 = ["--argv0={}"], test_env = { OKRUN_
 # the program's main thread, which openkal-run then gives a thread's stack on Windows. The runner a package
 # holds, which is such a program, had 1 MiB there, and an image that needed more ended without a word (measured:
 # mcpp in its own package, while it built a host tool).
-carrier   = { package = { name = "openkal-run", version = "0.10.14", features = ["program"] }, section = ".oke", main = "carrier/main.cpp" }
+carrier   = { package = { name = "openkal-run", version = "0.10.15", features = ["program"] }, section = ".oke", main = "carrier/main.cpp" }
 # The `okb` package format (`mcpp pack --pkg-format okb`): the images of every
 # architecture as one file okrun runs (openkal-image docs/okb.md).
 plugin    = "build.mcpp"
@@ -117,10 +117,10 @@ c-abi            = { name = "openkal-musl", version = "0.32.1", default-features
 # and writes as the touch note). `openkal-interface` (0.34.0) is what `interface' above runs.
 [platform.tools]
 # `published': the same program as an image of its own, for a machine on which none can be built or started for itself.
-okld   = { name = "openkal-tools", version = "0.10.14", published = "xim:okld@0.10.14" }
-okrun  = "openkal-tools@0.10.14"
-okprof = { name = "openkal-tools", version = "0.10.14", published = "xim:okprof@0.10.14" }
-openkal-interface = "openkal-interface@0.10.14"
+okld   = { name = "openkal-tools", version = "0.10.15", published = "xim:okld@0.10.15" }
+okrun  = "openkal-tools@0.10.15"
+okprof = { name = "openkal-tools", version = "0.10.15", published = "xim:okprof@0.10.15" }
+openkal-interface = "openkal-interface@0.10.15"
 # The seal of the DOS row (0.28.0): the stub of openkal-dos before an executable.
 okdos  = "openkal-dos-tools@0.3.0"
 
@@ -619,9 +619,9 @@ runner = { cmd = ["unshare", "-Ur", "{pkg:ibcs-us}/bin/ibcs-us", "{}"], hosts = 
 # .github/workflows/family-release.yml).
 [platform.versions]
 openkal              = "0.27.13"
-openkal-linux        = "0.28.21"
+openkal-linux        = "0.28.22"
 openkal-macos        = "0.25.14"
-openkal-windows      = "0.24.17"
+openkal-windows      = "0.24.18"
 openkal-freebsd      = "0.3.1"
 openkal-uefi         = "0.14.0"
 openkal-dos          = "0.4.0"
@@ -630,18 +630,18 @@ openkal-svr4         = "0.4.0"
 openkal-opensbi      = "0.11.0"
 openkal-musl         = "0.32.7"
 openkal-llvm-runtime = "0.23.2"
-openkal-ld           = "0.10.14"
-openkal-run          = "0.10.14"
-openkal-tools        = "0.10.14"
-openkal-interface    = "0.10.14"
-openkal-plugin       = "0.10.14"
+openkal-ld           = "0.10.15"
+openkal-run          = "0.10.15"
+openkal-tools        = "0.10.15"
+openkal-interface    = "0.10.15"
+openkal-plugin       = "0.10.15"
 
 # The plugin's tool, `okld bundle`, which writes the okb, and its library, the
 # provider of a package format (mcpp.plugins.platform). mcpp.plugins 0.29.0
 # builds on mcpplibs.os 0.4.14, over openkal 0.27: the plugin and the group
 # share one openkal in a build.
 [build-dependencies]
-openkal-tools = { version = "0.10.14", tools = ["okld"] }
+openkal-tools = { version = "0.10.15", tools = ["okld"] }
 
 [build-dependencies.mcpp]
 plugins = { version = "0.29.0", features = ["plugins-platform"], host-module = true }
